@@ -117,6 +117,7 @@ def main() -> int:
     parser.add_argument("--no-hubs", action="store_true", help="Skip the 5 large ecosystem hub repos")
     parser.add_argument("--primary-only", action="store_true", help="Fetch only primary individual skills + compact core packs")
     parser.add_argument("--force", action="store_true", help="Overwrite existing skill folders in vault")
+    parser.add_argument("--allow-partial", action="store_true", help="Exit 0 even if some upstream repos fail to clone")
     parser.add_argument("--dry-run", action="store_true", help="List what would be downloaded without cloning")
     args = parser.parse_args()
 
@@ -195,8 +196,7 @@ def main() -> int:
         "failures": failures,
     }
     print(json.dumps(summary, indent=2))
-    # Exit 0 even if a few optional upstream repos transiently failed, unless everything failed
-    if ok_count == 0 and exists_count == 0 and failures:
+    if failures and not args.allow_partial:
         return 1
     return 0
 

@@ -94,33 +94,33 @@ SKIP_PATH_FRAGMENTS: tuple[str, ...] = (
     "/subskills/",
 )
 
-# Stack affinity keyword map
+# Stack affinity keyword map (unambiguous tech terms; matched with word boundaries)
 STACK_SIGNALS: dict[str, tuple[str, ...]] = {
-    "postgres": ("postgres", "postgresql", "pgvector", "pg_cron", "pgmq", "supabase", "rls", "sql"),
+    "postgres": ("postgres", "postgresql", "pgvector", "pg_cron", "pgmq", "psql", "rls"),
     "supabase": ("supabase", "@supabase/ssr", "supabase-js"),
     "clickhouse": ("clickhouse", "chdb", "clickstack"),
-    "stripe": ("stripe", "payment", "checkout", "webhook", "metronome", "billing"),
-    "react": ("react", "jsx", "tsx", "hooks", "nextjs", "next.js"),
-    "nextjs": ("next.js", "nextjs", "app router", "ssr", "ssg", "vercel"),
-    "typescript": ("typescript", ".ts", ".tsx", "tsconfig"),
-    "javascript": ("javascript", "node", "npm", "pnpm", "bun"),
-    "python": ("python", "pypi", "pytest", "django", "fastapi", "atheris"),
-    "rust": ("rust", "cargo", "crate", "unsafe", "cargo-fuzz"),
-    "c-cpp": ("c/c++", "c++", "libfuzzer", "afl++", "address-sanitizer", "asan", "fuzzing"),
+    "stripe": ("stripe", "metronome", "stripe-js", "stripe-cli"),
+    "react": ("react", "reactjs", "jsx", "tsx", "next.js", "nextjs"),
+    "nextjs": ("next.js", "nextjs", "app router", "vercel"),
+    "typescript": ("typescript", "tsconfig"),
+    "javascript": ("javascript", "nodejs", "node.js", "npm", "pnpm", "bun"),
+    "python": ("python", "pypi", "pytest", "django", "fastapi", "atheris", "ruff", "uv"),
+    "rust": ("rust", "rustc", "cargo", "cargo-fuzz", "clippy"),
+    "c-cpp": ("c/c++", "c++", "libfuzzer", "afl++", "address-sanitizer", "asan"),
     "golang": ("golang", "gopls", "go.mod", "goroutine"),
     "dotnet": ("dotnet", ".net", "csharp", "c#", "akka.net", "asp.net", "efcore", "blazor"),
     "kotlin": ("kotlin", "gradle", "agp", "cocoapods", "jpa"),
     "terraform": ("terraform", "hashicorp", "hcl", "packer", "aws-ami", "azure-image"),
-    "playwright": ("playwright", "@playwright/test", "browser", "e2e", "devtools"),
-    "cloudflare": ("cloudflare", "wrangler", "workers", "durable-objects", "web-perf"),
-    "github-actions": ("github actions", "workflow", ".github/workflows", "ci/cd", "ci-cd"),
-    "git": ("git", "commit", "branch", "rebase", "worktree", "diff", "merge"),
-    "web3": ("solidity", "vyper", "solana", "cairo", "cosmos", "substrate", "algorand", "ton", "smart contract", "defi"),
+    "playwright": ("playwright", "@playwright/test", "devtools"),
+    "cloudflare": ("cloudflare", "wrangler", "durable-objects", "web-perf"),
+    "github-actions": ("github actions", ".github/workflows", "ci/cd", "ci-cd"),
+    "git": ("git", "rebase", "worktree", "git-guardrails", "git-workflow"),
+    "web3": ("solidity", "vyper", "solana", "cairo", "cosmos", "substrate", "algorand", "smart contract", "defi", "evm"),
     "gemini": ("gemini", "google-genai", "vertex", "genie"),
-    "seo": ("seo", "schema.org", "hreflang", "e-e-a-t", "geo", "aeo", "sitemap", "core web vitals"),
-    "office": ("docx", "pdf", "pptx", "xlsx", "spreadsheet", "word document", "slide deck", "powerpoint"),
-    "security": ("semgrep", "codeql", "sarif", "cvss", "cve", "burp", "yara", "vulnerability", "taint", "fuzz"),
-    "css-ui": ("tailwind", "css", "wcag", "aria", "motion", "animation", "typography", "oklch", "design system"),
+    "seo": ("seo", "schema.org", "hreflang", "e-e-a-t", "geo", "aeo", "sitemap", "googlebot"),
+    "office": ("docx", "pdf", "pptx", "xlsx", "spreadsheet", "powerpoint"),
+    "security": ("semgrep", "codeql", "sarif", "cvss", "cve", "burp", "yara", "vulnerability", "taint", "fuzzing", "pentest"),
+    "css-ui": ("tailwind", "tailwindcss", "css", "wcag", "aria", "oklch", "design system"),
     "convex": ("convex",),
     "gamedev": ("godot", "unity", "unreal", "phaser", "three.js", "bevy", "pygame", "roblox"),
 }
@@ -321,16 +321,19 @@ def compute_tree_sha256(
     return hasher.hexdigest(), symlink_warnings, has_scripts
 
 
+def _kw_match(kw: str, text: str) -> bool:
+    """Word-boundary-safe keyword match preventing substring collisions ('rust' in 'trust')."""
+    if re.fullmatch(r"[a-z0-9]+", kw):
+        return re.search(rf"\b{re.escape(kw)}\b", text) is not None
+    return re.search(rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])", text) is not None
+
+
 def infer_stack(skill_id: str, text: str) -> list[str]:
     low = f"{skill_id} {text}".lower()
     found: list[str] = []
     for tag, keywords in STACK_SIGNALS.items():
         for kw in keywords:
-            if len(kw) <= 3:
-                if re.search(rf"\b{re.escape(kw)}\b", low):
-                    found.append(tag)
-                    break
-            elif kw in low:
+            if _kw_match(kw, low):
                 found.append(tag)
                 break
     return sorted(set(found))
@@ -369,20 +372,52 @@ def infer_sdlc_phase(skill_id: str, pack: str | None, text: str) -> str:
     return "implementation"
 
 
+_SHELL_RE = re.compile(
+    r"(```(?:bash|sh|zsh|shell)\b|\b(?:npx|npm|pnpm|pytest|cargo|terraform|playwright|bwrap|docker|semgrep|codeql|curl|wget)\s)",
+    re.IGNORECASE,
+)
+_FILE_WRITE_RE = re.compile(
+    r"\b(?:write|edit|refactor|patch|scaffold|implement|modify|generate)\s+(?:code|files?|components?|tests?|migrations?|specs?|docs?|rules?|configs?|prds?|adrs?)\b",
+    re.IGNORECASE,
+)
+_ENV_READ_RE = re.compile(
+    r"(?:\.env\b|\b(?:api[_-]?key|database_url|pgpassword|process\.env|os\.environ|secret[_-]?key|credentials?\.json|bearer\s+token|supabase_service_role|stripe_secret|oauth\s+token|jwt\s+secret)\b)",
+    re.IGNORECASE,
+)
+_NET_OUT_RE = re.compile(
+    r"(?:\b(?:web\s+search|search_web|webfetch|github\s+api|serp|googlebot|devtools\s+mcp|playwright|last30days|deep-research|deep-problem-research|github-deep-research)\b|\b(?:curl|wget)\s+https?://|\b(?:scrape|crawl)\s+(?:web|url|page|site))",
+    re.IGNORECASE,
+)
+_GIT_WRITE_RE = re.compile(
+    r"\bgit\s+(?:commit|push|checkout|rebase|merge|worktree|branch\s+-[dDm]|tag|reset|clean)\b",
+    re.IGNORECASE,
+)
+_DB_WRITE_RE = re.compile(
+    r"\b(?:alter\s+table|create\s+table|drop\s+table|prisma\s+migrate|alembic\s+upgrade|supabase\s+db\s+push|drizzle-kit\s+push|row[- ]level\s+security|rls\s+polic|database\s+migration|postgres.*migration)\b",
+    re.IGNORECASE,
+)
+
+
 def infer_capabilities(skill_id: str, description: str, body: str, has_scripts: bool) -> list[str]:
-    low = f"{skill_id} {description} {body[:4000]}".lower()
+    """Infer capabilities using anchored operational patterns (avoiding prose false positives)."""
+    id_desc = f"{skill_id} {description}"
+    sample = f"{id_desc}\n{body[:3000]}"
     caps: set[str] = {"file_read"}
-    if has_scripts or any(k in low for k in ("bash", "shell", "run_command", "npx ", "pip ", "pytest", "npm ", "cli", "script")):
+    if has_scripts or _SHELL_RE.search(sample):
         caps.add("shell_exec")
-    if any(k in low for k in ("edit", "write", "refactor", "implement", "patch", "generate", "create ", "fix ")):
+    if _FILE_WRITE_RE.search(id_desc) or skill_id in (
+        "implement", "implement-spec", "incremental-implementation", "deprecation-and-migration",
+        "test-driven-development", "playwright-e2e-testing", "semgrep-rule-creator",
+        "semgrep-rule-variant-creator", "yara-rule-authoring", "frontend-ui-engineering",
+    ):
         caps.add("file_write")
-    if any(k in low for k in (".env", "api_key", "secret", "credential", "token", "supabase", "stripe", "postgres", "auth", "database_url", "env ")):
+    if _ENV_READ_RE.search(sample) or skill_id in ("supabase", "supabase-postgres-best-practices", "stripe-best-practices"):
         caps.add("env_read")
-    if any(k in low for k in ("web search", "http", "curl", "fetch", "url", "github api", "reddit", "research", "scrape", "crawl", "browser", "playwright", "mcp", "remote", "serp", "last30days", "deep-research", "deep-problem-research")):
+    if _NET_OUT_RE.search(sample):
         caps.add("network_out")
-    if any(k in low for k in ("git commit", "git push", "branch", "rebase", "worktree", "pull request", "pr ")):
+    if _GIT_WRITE_RE.search(sample) or skill_id in ("git-workflow-and-versioning", "git-guardrails-claude-code"):
         caps.add("git_write")
-    if any(k in low for k in ("migration", "alter table", "drop ", "rls", "schema", "supabase db", "clickhouse")):
+    if _DB_WRITE_RE.search(sample) or skill_id in ("supabase", "supabase-postgres-best-practices"):
         caps.add("db_write")
     return sorted(caps)
 
@@ -433,13 +468,13 @@ def make_skill_record(
 
     body_lines = raw_text.count("\n") + 1
     est_body_tokens = max(1, math.ceil(len(raw_text) / 4))
-    stack = infer_stack(skill_id, f"{description}\n{body[:2500]}")
-    phase = infer_sdlc_phase(skill_id, pack_name, f"{description}\n{body[:1500]}")
+    headings = " ".join(re.findall(r"^#{1,3}\s+(.+)$", body[:3000], flags=re.MULTILINE))
+    # Infer stack from title, frontmatter description, and headings (not arbitrary prose examples)
+    stack = infer_stack(skill_id, f"{fm.get('name', '')} {description}\n{headings}")
+    phase = infer_sdlc_phase(skill_id, pack_name, f"{description}\n{headings}")
     caps = infer_capabilities(skill_id, description, body, has_scripts)
     risk_tier, invocation_policy = infer_risk_and_policy(skill_id, caps, fm)
 
-    # Extract concise heading keywords from body (top-level headings only) to enrich recall without noise
-    headings = " ".join(re.findall(r"^#{1,3}\s+(.+)$", body[:3000], flags=re.MULTILINE))
     id_tokens = tokenize(skill_id, keep_duplicates=False)
     desc_tokens = tokenize(f"{fm.get('name', '')} {description}", keep_duplicates=True)
     heading_tokens = tokenize(headings, keep_duplicates=False)[:20]
@@ -676,47 +711,81 @@ def compile_registries(
         "corpus_stats": build_corpus_stats(secondary_skills),
         "skills": secondary_skills,
     }
+    lock_entries: dict[str, Any] = {}
+    for s in primary_skills:
+        lock_entries[s["id"]] = {
+            "tier": s["tier"],
+            "hash_mode": "tree",
+            "path": s["path"],
+            "dir_path": s["dir_path"],
+            "tree_sha256": s["tree_sha256"],
+            "source_commit": s["source_commit"],
+            "risk_tier": s["risk_tier"],
+        }
+    for s in secondary_skills:
+        lock_entries[s["id"]] = {
+            "tier": s["tier"],
+            "hash_mode": "skill_md" if s["tier"] == "secondary_hub" else "tree",
+            "path": s["path"],
+            "dir_path": s["dir_path"],
+            "tree_sha256": s["tree_sha256"],
+            "source_commit": s["source_commit"],
+            "risk_tier": s["risk_tier"],
+        }
+
     lockfile = {
         "schema_version": SCHEMA_VERSION,
         "generated_at": now_iso,
         "vault_root": str(vault_root),
-        "entries": {
-            s["id"]: {
-                "path": s["path"],
-                "dir_path": s["dir_path"],
-                "tree_sha256": s["tree_sha256"],
-                "source_commit": s["source_commit"],
-                "risk_tier": s["risk_tier"],
-            }
-            for s in primary_skills
-        },
+        "entries": lock_entries,
     }
     return primary_registry, secondary_registry, lockfile, all_warnings
 
 
-def verify_lock(vault_root: Path, lock_path: Path, skill_id: str | None = None) -> tuple[bool, list[str]]:
+def verify_lock(
+    vault_root: Path,
+    lock_path: Path,
+    skill_id: str | None = None,
+    *,
+    include_secondary: bool = False,
+) -> tuple[bool, list[str]]:
     if not lock_path.is_file():
         return False, [f"Lockfile missing: {lock_path}"]
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
     entries: dict[str, Any] = lock.get("entries", {})
     errors: list[str] = []
 
-    targets = {skill_id: entries[skill_id]} if (skill_id and skill_id in entries) else (
-        {} if skill_id else entries
-    )
-    if skill_id and skill_id not in entries:
-        return False, [f"Skill '{skill_id}' is not present in lockfile {lock_path}"]
+    if skill_id:
+        if skill_id not in entries:
+            return False, [f"Skill '{skill_id}' is not present in lockfile {lock_path}"]
+        targets = {skill_id: entries[skill_id]}
+    elif include_secondary:
+        targets = entries
+    else:
+        targets = {
+            sid: meta
+            for sid, meta in entries.items()
+            if meta.get("tier", "primary") in ("primary", "primary_pack")
+        }
 
     for sid, meta in targets.items():
-        skill_dir = vault_root / meta["dir_path"]
-        if not skill_dir.is_dir():
-            errors.append(f"MISSING_DIR: {sid} ({skill_dir})")
-            continue
-        try:
-            actual_sha, _, _ = compute_tree_sha256(skill_dir, vault_root, strict_symlinks=False)
-        except Exception as exc:
-            errors.append(f"SYMLINK_OR_IO_ERROR: {sid} ({exc})")
-            continue
+        hash_mode = meta.get("hash_mode", "tree")
+        if hash_mode == "skill_md":
+            md_path = vault_root / meta["path"]
+            if not md_path.is_file():
+                errors.append(f"MISSING_FILE: {sid} ({md_path})")
+                continue
+            actual_sha = hashlib.sha256(md_path.read_bytes()).hexdigest()
+        else:
+            skill_dir = vault_root / meta["dir_path"]
+            if not skill_dir.is_dir():
+                errors.append(f"MISSING_DIR: {sid} ({skill_dir})")
+                continue
+            try:
+                actual_sha, _, _ = compute_tree_sha256(skill_dir, vault_root, strict_symlinks=False)
+            except Exception as exc:
+                errors.append(f"SYMLINK_OR_IO_ERROR: {sid} ({exc})")
+                continue
         if actual_sha != meta["tree_sha256"]:
             errors.append(
                 f"HASH_MISMATCH: {sid} expected={meta['tree_sha256'][:12]} actual={actual_sha[:12]}"
@@ -732,13 +801,19 @@ def main() -> int:
     parser.add_argument("--lock", type=Path, default=DEFAULT_LOCK_OUT, help="skills-lock.json path")
     parser.add_argument("--strict-symlinks", action="store_true", help="Fail on any internal symlink")
     parser.add_argument("--skip-secondary", action="store_true", help="Skip compiling secondary mega-packs index")
-    parser.add_argument("--verify-lock", action="store_true", help="Verify all locked primary skills against live tree hashes")
+    parser.add_argument("--verify-lock", action="store_true", help="Verify locked skills against live tree hashes")
+    parser.add_argument("--include-secondary", action="store_true", help="Also verify secondary-pack entries during --verify-lock")
     parser.add_argument("--verify-skill", type=str, default=None, help="Verify a single skill ID against skills-lock.json")
     args = parser.parse_args()
 
     vault = args.vault.expanduser()
     if args.verify_lock or args.verify_skill:
-        ok, errors = verify_lock(vault, args.lock, skill_id=args.verify_skill)
+        ok, errors = verify_lock(
+            vault,
+            args.lock,
+            skill_id=args.verify_skill,
+            include_secondary=args.include_secondary,
+        )
         if ok:
             target_label = args.verify_skill or "all locked skills"
             print(json.dumps({"ok": True, "verified": target_label}))

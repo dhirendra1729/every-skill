@@ -7,8 +7,8 @@ One command (`./setup.sh`) installs **the entire 139-entry developer skill catal
 ## One-Command Setup
 
 ```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/dhirendra1729/every-skill.git
+cd every-skill
 ./setup.sh
 ```
 

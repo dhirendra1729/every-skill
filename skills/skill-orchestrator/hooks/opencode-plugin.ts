@@ -27,15 +27,21 @@ export const SkillOrchestratorGate = async () => ({
       encoding: "utf-8",
       timeout: 10_000,
     });
-    if (res.status !== 0) {
-      let reason = "Blocked by skill-orchestrator policy gate (fail-closed).";
-      try {
-        const parsed = JSON.parse(res.stdout || "{}");
-        reason = parsed?.hookSpecificOutput?.permissionDecisionReason ?? reason;
-      } catch {
-        // fail closed with default message
-      }
+    let decision = "deny";
+    let reason = "Blocked by skill-orchestrator policy gate (fail-closed).";
+    try {
+      const parsed = JSON.parse(res.stdout || "{}");
+      decision = parsed?.hookSpecificOutput?.permissionDecision ?? "deny";
+      reason = parsed?.hookSpecificOutput?.permissionDecisionReason ?? reason;
+    } catch {
+      // Malformed or empty stdout fails closed
       throw new Error(reason);
+    }
+    if (res.status !== 0 || decision === "deny") {
+      throw new Error(`[DENY] ${reason}`);
+    }
+    if (decision === "ask") {
+      throw new Error(`[CONFIRMATION REQUIRED] ${reason}`);
     }
   },
 });

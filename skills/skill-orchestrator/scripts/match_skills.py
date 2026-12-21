@@ -183,7 +183,7 @@ def score_skills(
         return []
     q_norm = math.sqrt(q_norm_sq) or 1.0
 
-    scored_raw: list[tuple[dict[str, Any], float, float, float, int, bool]] = []
+    scored_raw: list[tuple[dict[str, Any], float, float, float, int, bool, bool]] = []
     q_set = set(q_weights.keys())
     direct_q_set = set(raw_q_tokens)
 
@@ -210,10 +210,13 @@ def score_skills(
         stack_list: list[str] = skill.get("stack", [])
         bonus = 0.0
         exact_id_hit = False
+        explicit_id_hit = False
         sid_leaf = skill["id"].lower().split("/")[-1]
         if re.search(rf"(?<![a-z0-9-]){re.escape(sid_leaf)}(?![a-z0-9-])", q_lower):
-            bonus += 0.30
+            # Literal hyphenated/exact skill ID named by the user gets decisive priority
+            bonus += 0.55 if "-" in sid_leaf else 0.35
             exact_id_hit = True
+            explicit_id_hit = "-" in sid_leaf or len(sid_leaf) >= 6
         elif id_toks:
             id_hits = sum(1 for t in id_toks if t in direct_q_set)
             if id_hits == len(id_toks):
@@ -242,7 +245,7 @@ def score_skills(
         if tfidf_cos + bonus < min_raw_signal and direct_hits == 0:
             continue
 
-        scored_raw.append((skill, bm25, tfidf_cos, bonus, direct_hits, exact_id_hit))
+        scored_raw.append((skill, bm25, tfidf_cos, bonus, direct_hits, exact_id_hit, explicit_id_hit))
 
     if not scored_raw:
         return []
@@ -251,7 +254,7 @@ def score_skills(
     max_tfidf = max(x[2] for x in scored_raw) or 1.0
 
     results: list[dict[str, Any]] = []
-    for skill, bm25, tfidf_cos, bonus, direct_hits, exact_id_hit in scored_raw:
+    for skill, bm25, tfidf_cos, bonus, direct_hits, exact_id_hit, explicit_id_hit in scored_raw:
         bm25_norm = bm25 / max_bm25
         tfidf_norm = tfidf_cos / max_tfidf
         confidence_scale = min(1.0, tfidf_cos / 0.16)
@@ -272,6 +275,7 @@ def score_skills(
             "tfidf": round(tfidf_cos, 4),
             "direct_hits": direct_hits,
             "exact_id_hit": exact_id_hit,
+            "explicit_id_hit": explicit_id_hit,
             "sdlc_phase": skill["sdlc_phase"],
             "risk_tier": skill["risk_tier"],
             "invocation_policy": skill["invocation_policy"],
@@ -322,26 +326,34 @@ def resolve_dag(
             "requires_plan_approval": False,
         }
 
-    # Select top candidate + close multi-skill companions (within 78% of top score & above floor)
+    # Select top candidate + close multi-skill companions (within 78% of top score & above floor),
+    # always preserving any explicitly named skill (explicit_id_hit).
     picked: list[dict[str, Any]] = []
     for cand in candidates:
         if len(picked) == 0:
             picked.append(cand)
-        elif len(picked) < max_selected and cand["score"] >= max(select_threshold, top_score * 0.78):
+        elif len(picked) < max_selected and (
+            cand.get("explicit_id_hit")
+            or cand["score"] >= max(select_threshold, top_score * 0.78)
+        ):
             if cand["invocation_policy"] != "destructive" or cand["direct_hits"] >= 2:
                 picked.append(cand)
 
-    # 1. Mutex group deduplication (keep highest-scoring member per group)
+    # 1. Mutex group deduplication (explicitly named skills always beat unnamed rivals)
     mutex_groups: dict[str, list[str]] = matrix.get("mutex_groups", {})
     skill_to_groups: dict[str, list[str]] = collections.defaultdict(list)
     for gname, members in mutex_groups.items():
         for m in members:
             skill_to_groups[m].append(gname)
 
+    picked_ordered = sorted(
+        picked,
+        key=lambda c: (not bool(c.get("explicit_id_hit")), -c["score"], c["id"]),
+    )
     claimed_groups: dict[str, str] = {}
     surviving: list[dict[str, Any]] = []
     dropped_rivals: list[dict[str, str]] = []
-    for cand in picked:
+    for cand in picked_ordered:
         sid = cand["id"]
         conflict_winner = None
         conflict_group = None

@@ -120,6 +120,7 @@ ALIAS_MAP: dict[str, list[str]] = {
     "codex": ["openai", "cli", "delegate"],
     "retro": ["retrospective", "postmortem", "session", "review"],
     "grill": ["interview", "challenge", "stress", "plan", "requirements"],
+    "mattpocock": ["matt", "pocock", "ask-matt"],
     "ship": ["launch", "deploy", "rollout", "rollback", "release"],
     "git": ["commit", "branch", "rebase", "guardrails", "workflow", "versioning"],
 }

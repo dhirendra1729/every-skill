@@ -141,12 +141,16 @@ def detect_stack(repo: Path, files_rel: list[str]) -> tuple[list[str], dict[str,
 
     if any(f in file_set for f in ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "poetry.lock", "uv.lock", "Cargo.lock", "go.sum")):
         signals["has_lockfile"] = True
-    if any(f in file_set for f in ("pyproject.toml", "requirements.txt", "setup.py")):
+    if any(f in file_set for f in ("pyproject.toml", "requirements.txt", "setup.py")) or any(f.endswith(".py") for f in files_rel):
         stacks.add("python")
-    if "Cargo.toml" in file_set:
+    if "Cargo.toml" in file_set or any(f.endswith(".rs") for f in files_rel):
         stacks.add("rust")
-    if "go.mod" in file_set:
+    if "go.mod" in file_set or any(f.endswith(".go") for f in files_rel):
         stacks.add("golang")
+    if any(f.endswith((".ts", ".tsx")) for f in files_rel):
+        stacks.add("typescript")
+    if any(f.endswith((".js", ".jsx", ".mjs")) for f in files_rel):
+        stacks.add("javascript")
     if any(f.endswith(".csproj") or f.endswith(".sln") for f in files_rel):
         stacks.add("dotnet")
     if any(f.endswith((".kt", ".kts")) for f in files_rel):
@@ -205,7 +209,10 @@ def check_doc_drift(repo: Path) -> dict[str, Any] | None:
     rc, _ = run_git(repo, ["rev-parse", "--is-inside-work-tree"])
     if rc != 0:
         return None
-    rc_src, ts_src = run_git(repo, ["log", "-1", "--format=%ct", "--", "src", "app", "lib", "packages"])
+    src_candidates = [d for d in ("src", "app", "lib", "packages", "skills", "scripts", "cmd", "internal", "bin") if (repo / d).exists()]
+    if not src_candidates:
+        return None
+    rc_src, ts_src = run_git(repo, ["log", "-1", "--format=%ct", "--", *src_candidates])
     rc_doc, ts_doc = run_git(repo, ["log", "-1", "--format=%ct", "--", "README.md", "CLAUDE.md", "AGENTS.md", "docs"])
     if rc_src != 0 or not ts_src or rc_doc != 0 or not ts_doc:
         return None
@@ -260,7 +267,7 @@ def build_backlog(
     ) -> None:
         if rule_id in ignore_rules:
             return
-        if vault_skill not in valid_skills:
+        if valid_skills and vault_skill not in valid_skills:
             return
         items.append({
             "rule_id": rule_id,
@@ -443,6 +450,52 @@ def build_backlog(
     return items
 
 
+def to_sarif(result: dict[str, Any], backlog: list[dict[str, Any]]) -> dict[str, Any]:
+    """Convert Project Doctor findings to SARIF 2.1.0 for GitHub Actions Code Scanning."""
+    level_map = {"critical": "error", "high": "error", "medium": "warning", "low": "note"}
+    rules: list[dict[str, Any]] = []
+    results_sarif: list[dict[str, Any]] = []
+    seen_rules: set[str] = set()
+    for item in backlog:
+        rid = item["rule_id"]
+        if rid not in seen_rules:
+            seen_rules.add(rid)
+            rules.append({
+                "id": rid,
+                "name": rid,
+                "shortDescription": {"text": item["title"]},
+                "help": {
+                    "text": f"Recommended vault skill: {item['vault_skill']}. Verification: {item['verification_command']}"
+                },
+                "properties": {"effort_bucket": item["effort_bucket"], "vault_skill": item["vault_skill"]},
+            })
+        results_sarif.append({
+            "ruleId": rid,
+            "level": level_map.get(item["severity"], "warning"),
+            "message": {"text": f"{item['title']} — {item['evidence']} (skill: {item['vault_skill']})"},
+            "locations": [{
+                "physicalLocation": {
+                    "artifactLocation": {"uri": "README.md"},
+                    "region": {"startLine": 1},
+                }
+            }],
+        })
+    return {
+        "version": "2.1.0",
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "runs": [{
+            "tool": {
+                "driver": {
+                    "name": "skill-orchestrator-project-doctor",
+                    "version": "1.2.0",
+                    "rules": rules,
+                }
+            },
+            "results": results_sarif,
+        }],
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Project Doctor (/improve) & Phase 4 diff-scoped repo scanner.")
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -451,6 +504,7 @@ def main() -> int:
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="Target repository directory")
     parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY, help="Path to primary registry.json")
     parser.add_argument("--write-cache", action="store_true", help="Write .orchestrator/fingerprint.json cache")
+    parser.add_argument("--sarif", action="store_true", help="Emit SARIF 2.1.0 output for GitHub Code Scanning")
     args = parser.parse_args()
 
     repo = args.repo.resolve()
@@ -499,7 +553,10 @@ def main() -> int:
             "signals": signals,
         })
 
-    print(json.dumps(result, indent=2))
+    if args.sarif:
+        print(json.dumps(to_sarif(result, backlog), indent=2))
+    else:
+        print(json.dumps(result, indent=2))
     return 0
 
 

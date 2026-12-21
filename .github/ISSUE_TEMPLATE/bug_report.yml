@@ -1,0 +1,37 @@
+name: Bug Report
+description: Report a routing miss, policy gate false positive, or script bug
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Router (match_skills.py)
+        - Registry / Lockfile (build_registry.py)
+        - Policy Gate (policy_gate.py)
+        - Project Doctor (fingerprint_repo.py)
+        - Installer / Hooks (setup.sh / install_hooks.py)
+        - Sandbox (sandbox_exec.py)
+        - SKILL.md / State Machine
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction Steps / Command
+      placeholder: Paste exact prompt or command and its JSON output
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "OS, Python version, Host agent (Antigravity / Claude Code / Codex / Cursor / Gemini CLI / OpenCode)"
+

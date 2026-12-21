@@ -148,10 +148,10 @@ fi
 # 7. Wire fail-closed host hooks (with timestamped .bak backups)
 if [[ "$INSTALL_HOOKS" == true ]]; then
   echo "[6/7] Wiring fail-closed policy_gate.py host hooks (with .bak backups)..."
-  python3 "$DEST_DIR/scripts/install_hooks.py" --apply
+  python3 "$DEST_DIR/scripts/install_hooks.py" --apply --orch-dir "$DEST_DIR" --vault-dir "$VAULT_DIR"
 else
   echo "[6/7] Previewing host hooks (--no-hooks specified):"
-  python3 "$DEST_DIR/scripts/install_hooks.py" --dry-run
+  python3 "$DEST_DIR/scripts/install_hooks.py" --dry-run --orch-dir "$DEST_DIR" --vault-dir "$VAULT_DIR"
 fi
 
 # 8. Verify sandbox & Tier 1 CI

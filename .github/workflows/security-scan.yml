@@ -1,0 +1,38 @@
+name: Security & Hygiene Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  secret-and-hygiene-scan:
+    name: Secret & Supply-Chain Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check LICENSE non-empty and zero hardcoded local home paths
+        run: |
+          test -s LICENSE
+          if grep -rnE '(/home/[a-zA-Z0-9_-]+/|/Users/[a-zA-Z0-9_-]+/)' \
+            README.md setup.sh catalog-manifest.json skills/skill-orchestrator/scripts skills/skill-orchestrator/hooks skills/skill-orchestrator/evals; then
+            echo "Hardcoded local user path detected!" >&2
+            exit 1
+          fi
+          echo "Hygiene check passed."
+

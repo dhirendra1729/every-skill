@@ -18,11 +18,10 @@ from pathlib import Path
 from typing import Any
 
 HOME = Path.home()
-ORCH_DIR = HOME / ".agents" / "skills" / "skill-orchestrator"
-POLICY_SCRIPT = ORCH_DIR / "scripts" / "policy_gate.py"
-VAULT_IMPECCABLE = HOME / ".agents" / "skill-vault" / "impeccable" / "scripts" / "impeccable"
+DEFAULT_ORCH_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_VAULT_DIR = HOME / ".agents" / "skill-vault"
 
-MARKER = "skill-orchestrator/scripts/policy_gate.py"
+MARKER = "scripts/policy_gate.py"
 
 
 def atomic_write_json(path: Path, data: Any) -> None:
@@ -74,7 +73,7 @@ def strip_orchestrator_entries(hook_list: list[Any]) -> list[Any]:
     return cleaned
 
 
-def plan_antigravity(uninstall: bool) -> tuple[Path, dict[str, Any]]:
+def plan_antigravity(uninstall: bool, policy_script: Path) -> tuple[Path, dict[str, Any]]:
     path = HOME / ".gemini" / "config" / "hooks.json"
     data = load_json_or_empty(path)
     if uninstall:
@@ -88,7 +87,7 @@ def plan_antigravity(uninstall: bool) -> tuple[Path, dict[str, Any]]:
                     "hooks": [
                         {
                             "type": "command",
-                            "command": f"python3 '{POLICY_SCRIPT}' --host antigravity",
+                            "command": f"python3 '{policy_script}' --host antigravity",
                             "timeout": 10,
                         }
                     ],
@@ -98,7 +97,7 @@ def plan_antigravity(uninstall: bool) -> tuple[Path, dict[str, Any]]:
     return path, data
 
 
-def plan_claude(uninstall: bool) -> tuple[Path, dict[str, Any]]:
+def plan_claude(uninstall: bool, policy_script: Path) -> tuple[Path, dict[str, Any]]:
     path = HOME / ".claude" / "settings.json"
     data = load_json_or_empty(path)
     hooks = dict(data.get("hooks") or {})
@@ -111,7 +110,7 @@ def plan_claude(uninstall: bool) -> tuple[Path, dict[str, Any]]:
                 "hooks": [
                     {
                         "type": "command",
-                        "command": f"python3 '{POLICY_SCRIPT}' --host claude",
+                        "command": f"python3 '{policy_script}' --host claude",
                         "timeout": 10,
                         "onFailure": "block",
                         "statusMessage": "Orchestrator policy gate",
@@ -126,16 +125,17 @@ def plan_claude(uninstall: bool) -> tuple[Path, dict[str, Any]]:
     return path, data
 
 
-def plan_codex(uninstall: bool) -> tuple[Path, dict[str, Any]]:
+def plan_codex(uninstall: bool, policy_script: Path, vault_dir: Path) -> tuple[Path, dict[str, Any]]:
     path = HOME / ".codex" / "hooks.json"
     data = load_json_or_empty(path)
     hooks = dict(data.get("hooks") or {})
 
     # Fix moved impeccable path inside existing Codex hooks if present
+    vault_impeccable = vault_dir / "impeccable" / "scripts" / "impeccable"
     raw_str = json.dumps(hooks)
     old_imp = str(HOME / ".agents" / "skills" / "impeccable" / "scripts" / "impeccable")
-    if old_imp in raw_str and VAULT_IMPECCABLE.exists():
-        hooks = json.loads(raw_str.replace(old_imp, str(VAULT_IMPECCABLE)))
+    if old_imp in raw_str and vault_impeccable.exists():
+        hooks = json.loads(raw_str.replace(old_imp, str(vault_impeccable)))
 
     existing = strip_orchestrator_entries(list(hooks.get("PreToolUse") or []))
     if not uninstall:
@@ -144,7 +144,7 @@ def plan_codex(uninstall: bool) -> tuple[Path, dict[str, Any]]:
             "hooks": [
                 {
                     "type": "command",
-                    "command": f"python3 '{POLICY_SCRIPT}' --host codex",
+                    "command": f"python3 '{policy_script}' --host codex",
                     "timeout": 10,
                     "onFailure": "block",
                     "statusMessage": "Orchestrator policy gate",
@@ -159,7 +159,7 @@ def plan_codex(uninstall: bool) -> tuple[Path, dict[str, Any]]:
     return path, data
 
 
-def plan_gemini(uninstall: bool) -> tuple[Path, dict[str, Any]]:
+def plan_gemini(uninstall: bool, policy_script: Path) -> tuple[Path, dict[str, Any]]:
     path = HOME / ".gemini" / "settings.json"
     data = load_json_or_empty(path)
     hooks = dict(data.get("hooks") or {})
@@ -171,7 +171,7 @@ def plan_gemini(uninstall: bool) -> tuple[Path, dict[str, Any]]:
                 {
                     "name": "skill-orchestrator-policy-gate",
                     "type": "command",
-                    "command": f"python3 '{POLICY_SCRIPT}' --host gemini",
+                    "command": f"python3 '{policy_script}' --host gemini",
                     "timeout": 10000,
                 }
             ],
@@ -190,14 +190,20 @@ def main() -> int:
     mode.add_argument("--dry-run", action="store_true", help="Print planned changes without writing files")
     mode.add_argument("--apply", action="store_true", help="Backup existing configs and merge hooks atomically")
     mode.add_argument("--uninstall", action="store_true", help="Remove orchestrator hooks while keeping others")
+    parser.add_argument("--orch-dir", type=Path, default=DEFAULT_ORCH_DIR, help="Installed skill-orchestrator directory")
+    parser.add_argument("--vault-dir", type=Path, default=DEFAULT_VAULT_DIR, help="Local skill vault directory")
     args = parser.parse_args()
+
+    orch_dir = args.orch_dir.expanduser().resolve()
+    vault_dir = args.vault_dir.expanduser().resolve()
+    policy_script = orch_dir / "scripts" / "policy_gate.py"
 
     stamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
     plans = [
-        ("antigravity", *plan_antigravity(args.uninstall)),
-        ("claude", *plan_claude(args.uninstall)),
-        ("codex", *plan_codex(args.uninstall)),
-        ("gemini", *plan_gemini(args.uninstall)),
+        ("antigravity", *plan_antigravity(args.uninstall, policy_script)),
+        ("claude", *plan_claude(args.uninstall, policy_script)),
+        ("codex", *plan_codex(args.uninstall, policy_script, vault_dir)),
+        ("gemini", *plan_gemini(args.uninstall, policy_script)),
     ]
 
     report = []

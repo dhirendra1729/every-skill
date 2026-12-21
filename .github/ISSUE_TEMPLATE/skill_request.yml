@@ -1,0 +1,33 @@
+name: Skill Catalog Request
+description: Propose a verified open-source skill repository to add to catalog-manifest.json
+labels: ["skill-catalog"]
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: Upstream GitHub Repository
+      placeholder: "owner/repo"
+    validations:
+      required: true
+  - type: input
+    id: subpath
+    attributes:
+      label: Path to SKILL.md Directory
+      placeholder: "skills/example-skill"
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: SPDX License
+      placeholder: "MIT / Apache-2.0 / BSD-3-Clause"
+    validations:
+      required: true
+  - type: textarea
+    id: value
+    attributes:
+      label: What SDLC Gap Does This Fill?
+      placeholder: Explain what developer workflow this improves and whether it overlaps any existing mutex group.
+    validations:
+      required: true
+

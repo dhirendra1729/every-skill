@@ -13,9 +13,11 @@ Python 3.11+ standard library only.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
+import shlex
 import sys
 from pathlib import Path
 from typing import Any
@@ -31,17 +33,22 @@ DEFAULT_LOCK = ORCH_ROOT / "references" / "skills-lock.json"
 
 # Hard-deny destructive command patterns (evaluated per split sub-command)
 DENY_CMD_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"\brm\s+-[a-zA-Z]*[rf][a-zA-Z]*\s+(/($|\s)|~($|\s|/)|\$HOME($|\s|/)|/\*)"), "Destructive recursive delete targeting root or home directory"),
+    (re.compile(r"\brm\s+-[a-zA-Z]*[rf][a-zA-Z]*\s+(/($|\s)|~($|\s|/)|\$HOME($|\s|/)|/\*|\*($|\s)|\.($|\s|/\*))"), "Destructive recursive delete targeting root, home, or wildcard"),
     (re.compile(r"\bgit\s+push\b.*\s(--force|-f|--force-with-lease)\b"), "Force push blocked by policy gate"),
     (re.compile(r"\bgit\s+reset\s+--hard\b"), "Destructive `git reset --hard` blocked by policy gate"),
     (re.compile(r"\bgit\s+clean\b.*\s-[a-zA-Z]*f"), "Destructive `git clean -f` blocked by policy gate"),
     (re.compile(r"\bgit\s+branch\s+-D\b"), "Destructive `git branch -D` blocked by policy gate"),
     (re.compile(r"\bgit\b.*\s(--upload-pack|--receive-pack|--exec=|-c\s+core\.sshCommand)"), "Git option injection blocked by policy gate"),
-    (re.compile(r"\b(drop\s+database|drop\s+table|truncate\s+table)\b", re.IGNORECASE), "Destructive SQL DDL blocked by policy gate"),
     (re.compile(r"\b(mkfs\.|dd\s+if=/dev/|:\(\)\s*\{\s*:\|:\s*&\s*\};:)"), "Destructive low-level disk/fork operation blocked"),
     (re.compile(r"\bchmod\s+(-R\s+)?777\s+/"), "World-writable root chmod blocked"),
     (re.compile(r"\b(curl|wget)\b.*\|\s*(sh|bash|zsh|python3?)\b"), "Remote pipe-to-shell execution blocked by policy gate"),
+    (re.compile(r"\b(sh|bash|zsh|source|\.)\s+<\(\s*(curl|wget)\b"), "Process-substitution remote execution blocked by policy gate"),
+    (re.compile(r"\b(env|printenv|set)\b.*\|\s*(curl|wget|nc|ncat|netcat)\b"), "Environment variable network exfiltration blocked by policy gate"),
 )
+
+# SQL DDL destructive pattern (checked only when NOT inside non-DB commit/echo/grep message strings)
+SQL_DDL_PATTERN = re.compile(r"\b(drop\s+database|drop\s+table|truncate\s+table)\b", re.IGNORECASE)
+NON_EXEC_TEXT_CMDS: frozenset[str] = frozenset({"echo", "printf", "grep", "egrep", "fgrep", "rg", "ag"})
 
 # High-impact operations requiring explicit confirmation (`ask`)
 ASK_CMD_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
@@ -179,8 +186,15 @@ def verify_vault_path(target_path_str: str, vault_root: Path, lock_path: Path) -
                     matched_meta = meta
 
         if matched_id and matched_meta:
-            skill_dir = vault_abs / matched_meta["dir_path"]
-            actual_sha, _, _ = compute_tree_sha256(skill_dir, vault_abs, strict_symlinks=False)
+            hash_mode = matched_meta.get("hash_mode", "tree")
+            if hash_mode == "skill_md":
+                md_file = vault_abs / matched_meta["path"]
+                if not md_file.is_file():
+                    return ("deny", f"Vault integrity failure for '{matched_id}': locked SKILL.md missing.")
+                actual_sha = hashlib.sha256(md_file.read_bytes()).hexdigest()
+            else:
+                skill_dir = vault_abs / matched_meta["dir_path"]
+                actual_sha, _, _ = compute_tree_sha256(skill_dir, vault_abs, strict_symlinks=False)
             if actual_sha != matched_meta["tree_sha256"]:
                 return (
                     "deny",
@@ -188,7 +202,14 @@ def verify_vault_path(target_path_str: str, vault_root: Path, lock_path: Path) -
                     f"(expected {matched_meta['tree_sha256'][:12]}, actual {actual_sha[:12]}). "
                     f"Re-audit and rebuild registry before reading.",
                 )
-        return None
+            return None
+
+        # Fail-closed on any unlocked/untracked path inside ~/.agents/skill-vault/
+        return (
+            "deny",
+            f"Untracked vault path blocked (fail-closed): '{rel_posix}' is not registered in {lock_path.name}. "
+            f"Audit the skill and rebuild the lockfile via build_registry.py before reading.",
+        )
     except Exception as exc:
         return ("deny", f"Vault integrity check error (fail-closed): {exc}")
 
@@ -286,8 +307,52 @@ def evaluate_policy(
             for pat, reason in DENY_CMD_PATTERNS:
                 if pat.search(seg):
                     return ("deny", f"{reason}: `{seg[:120]}`")
-            # Detect secret file reads in shell commands
-            for tok in re.findall(r"[^\s'\"`;|&]+", seg):
+
+            # Parse tokens via shlex so quoted commit messages / grep patterns do not false-positive
+            try:
+                argv = shlex.split(seg)
+            except ValueError:
+                argv = seg.split()
+            exe = os.path.basename(argv[0]).lower() if argv else ""
+
+            # Strip git commit message text (-m/--message) before scanning for SQL DDL or secret literals
+            sanitized_args: list[str] = []
+            skip_next = False
+            is_git_commit = exe == "git" and len(argv) >= 2 and argv[1] == "commit"
+            for idx_a, tok in enumerate(argv):
+                if skip_next:
+                    skip_next = False
+                    continue
+                if is_git_commit and tok in ("-m", "--message"):
+                    skip_next = True
+                    continue
+                if is_git_commit and tok.startswith("--message="):
+                    continue
+                sanitized_args.append(tok)
+
+            if exe not in NON_EXEC_TEXT_CMDS:
+                sanitized_cmd = " ".join(sanitized_args)
+                if SQL_DDL_PATTERN.search(sanitized_cmd):
+                    return ("deny", f"Destructive SQL DDL blocked by policy gate: `{seg[:120]}`")
+
+            # Detect secret file reads & vault paths in actual command arguments (skipping echo/printf text & grep pattern)
+            path_tokens = sanitized_args[1:] if len(sanitized_args) > 1 else []
+            if exe in ("echo", "printf"):
+                path_tokens = []
+            elif exe in ("grep", "egrep", "fgrep", "rg", "ag"):
+                # Skip the pattern positional arg (first non-flag arg) and inspect only file paths
+                seen_pat = False
+                filtered_grep: list[str] = []
+                for t in path_tokens:
+                    if t.startswith("-"):
+                        continue
+                    if not seen_pat:
+                        seen_pat = True
+                        continue
+                    filtered_grep.append(t)
+                path_tokens = filtered_grep
+
+            for tok in path_tokens:
                 expanded_tok = os.path.expanduser(tok)
                 for sp in SENSITIVE_PATH_PATTERNS:
                     if sp.search(expanded_tok):
