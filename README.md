@@ -14,8 +14,8 @@ cd <your-repo>
 
 That single command automatically:
 1. Moves any existing `~/.agents/skills/*` into `~/.agents/skill-vault/` (skipping duplicates).
-2. Copies the bundled vault skills from `skill-vault/` (`deep-problem-research`, `frontend-architect`, `seo-engineering`) into `~/.agents/skill-vault/`.
-3. Downloads **all 136 upstream skills, official vendor packs, and ecosystem hubs** listed in [`catalog-manifest.json`](./catalog-manifest.json) from GitHub using `fetch_vault.py` (with `DO_NOT_TRACK=1` & `DISABLE_TELEMETRY=1`, parallel shallow clones, sparse checkout for `bytedance/deer-flow`, and pinned commit fetch for archived `edit-article`).
+2. Copies the bundled vault skills from `skills/skill-orchestrator/skill-vault/` (`deep-problem-research`, `seo-engineering`) into `~/.agents/skill-vault/`.
+3. Downloads **all 137 upstream skills, official vendor packs, and ecosystem hubs** listed in [`catalog-manifest.json`](./catalog-manifest.json) from GitHub using `fetch_vault.py` (with `DO_NOT_TRACK=1` & `DISABLE_TELEMETRY=1`, parallel shallow clones, sparse checkout for `bytedance/deer-flow`, and pinned commit fetch for archived `edit-article`).
 4. Installs `skill-orchestrator` as the **sole exposed skill** in `~/.agents/skills/skill-orchestrator/`.
 5. Compiles `references/registry.json`, `references/registry-packs.json`, and SHA-256 `references/skills-lock.json`, then verifies every lock hash.
 6. Non-destructively merges fail-closed `policy_gate.py` hooks into Antigravity, Claude Code, Codex CLI, and Gemini CLI configs (creating timestamped `.bak` backups and preserving existing hooks like `impeccable`).
@@ -38,14 +38,13 @@ That single command automatically:
 
 ## What's Inside the 139-Entry Skill Suite
 
-- **Included in `skill-vault/` (MIT)**:
+- **Included in `skills/skill-orchestrator/skill-vault/` (MIT)**:
   - `deep-problem-research` — Multi-phase web/academic research, citation verification, ADRs, EARS PRDs, RFCs
-  - `frontend-architect` — OKLCH dual-contrast tokens, fluid typography, `DESIGN.md`, motion choreography, headless browser QA
   - `seo-engineering` — Full-stack raw-vs-rendered HTML audits, SERPs, AI crawler readiness, CI SEO gates
-- **Downloaded Automatically by `./setup.sh` (`catalog-manifest.json`, 136 entries)**:
+- **Downloaded Automatically by `./setup.sh` (`catalog-manifest.json`, 137 entries)**:
   - **Core Lifecycle Suites**: `mattpocock/skills` (19 skills + pinned `edit-article`), `addyosmani/agent-skills` (19 skills), `obra/superpowers` (5 skills), `anthropics/skills` (`docx`, `pdf`, `pptx`, `xlsx`, `skill-creator`)
   - **Research & Discovery**: `bytedance/deer-flow` (`deep-research`, `github-deep-research`), `panando/deep-research`, `mvanhorn/last30days-skill`, `Weizhena/Deep-Research-skills`
-  - **UI/UX, Design Systems & Frontend**: `pbakaus/impeccable`, `nextlevelbuilder/ui-ux-pro-max-skill`, `nexu-io/open-design`, `Leonxlnx/taste-skill`, `vercel-labs/agent-skills`, `emilkowalski/skills`, `ibelick/skills`, `jakubkrehel/skills`, `cathrynlavery/diagram-design`, `tt-a1i/archify`, `MengTo/Skills`, `Owl-Listener/designer-skills`, `openartifactsai/open-artifacts`
+  - **UI/UX, Design Systems & Frontend**: `nimadorostkar/Claude-Skills-collection` (`frontend-architecture` → `frontend-architect`), `pbakaus/impeccable`, `nextlevelbuilder/ui-ux-pro-max-skill`, `nexu-io/open-design`, `Leonxlnx/taste-skill`, `vercel-labs/agent-skills`, `emilkowalski/skills`, `ibelick/skills`, `jakubkrehel/skills`, `cathrynlavery/diagram-design`, `tt-a1i/archify`, `MengTo/Skills`, `Owl-Listener/designer-skills`, `openartifactsai/open-artifacts`
   - **Backend, Databases, Payments & Languages**: `supabase/agent-skills`, `ClickHouse/agent-skills`, `stripe/ai`, `google/skills`, `google-gemini/gemini-skills`, `microsoft/skills`, `Kotlin/kotlin-agent-skills`, `samber/cc-skills-golang`, `Aaronontheweb/dotnet-skills`, `waynesutton/builder-skills`, `veniceai/skills`, `alpacahq/alpaca-skills`
   - **Code Quality, Debugging & Review**: `DietrichGebert/ponytail`, `alibaba/open-code-review`, `awesome-skills/code-review-skill`, `mohi-devhub/antivibe`, `ciembor/agent-rules-books`, `humanlayer/skills`
   - **Testing & Browser Automation**: `microsoft/playwright-cli`, `fugazi/test-automation-skills-agents`, `SawyerHood/dev-browser`, `lackeyjb/playwright-skill`
@@ -156,11 +155,7 @@ flowchart TD
 ├── LICENSE
 ├── .gitignore
 ├── setup.sh                            # Single-command full installer (no flags required)
-├── catalog-manifest.json               # All 136 upstream GitHub repos, subpaths & pinned commits
-├── skill-vault/                        # Main vault (3 bundled skills; ./setup.sh fetches remaining 136 here)
-│   ├── deep-problem-research/
-│   ├── frontend-architect/
-│   └── seo-engineering/
+├── catalog-manifest.json               # All 137 upstream GitHub repos, subpaths & pinned commits
 └── skills/
     └── skill-orchestrator/
         ├── SKILL.md                    # <400-line 4-phase state machine
@@ -168,7 +163,8 @@ flowchart TD
         ├── references/                 # conflict-matrix.md + prompt-frameworks.md + registry.example.json
         ├── scripts/                    # fetch_vault.py, build_registry.py, match_skills.py, policy_gate.py, ...
         ├── hooks/                      # Host templates (Antigravity, Claude, Codex, Gemini, Cursor, OpenCode)
-        └── evals/                      # Tier 1 / Tier 2 / Tier 3 automated verification suite
+        ├── evals/                      # Tier 1 / Tier 2 / Tier 3 automated verification suite
+        └── skill-vault/                # Bundled vault skills (deep-problem-research, seo-engineering)
 ```
 
 ---

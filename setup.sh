@@ -5,7 +5,7 @@ set -euo pipefail
 # Running `./setup.sh` with NO flags sets up everything end-to-end:
 #   1. Moves any existing ~/.agents/skills/* into ~/.agents/skill-vault/
 #   2. Copies bundled skills from skill-vault/ into ~/.agents/skill-vault/
-#   3. Downloads all 136 upstream catalog skills, vendor packs & ecosystem hubs from GitHub
+#   3. Downloads all 137 upstream catalog skills, vendor packs & ecosystem hubs from GitHub
 #   4. Installs skill-orchestrator into ~/.agents/skills/skill-orchestrator/
 #   5. Compiles registry.json, registry-packs.json & SHA-256 skills-lock.json
 #   6. Wires fail-closed policy_gate.py host hooks (with timestamped .bak backups)
@@ -13,7 +13,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_SKILL="$REPO_ROOT/skills/skill-orchestrator"
-SRC_VAULT="$REPO_ROOT/skill-vault"
+SRC_VAULT="$SRC_SKILL/skill-vault"
 MANIFEST="$REPO_ROOT/catalog-manifest.json"
 VAULT_DIR="${SKILL_VAULT_ROOT:-$HOME/.agents/skill-vault}"
 DEST_DIR="$HOME/.agents/skills/skill-orchestrator"
@@ -30,7 +30,7 @@ usage() {
 Usage: ./setup.sh [options]
 
 Running `./setup.sh` with no flags installs the ENTIRE package:
-  - Full 139-entry skill vault (bundled skills in skill-vault/ + 136 upstream catalog repos/packs/hubs)
+  - Full 139-entry skill vault (bundled skills in skill-vault/ + 137 upstream catalog repos/packs/hubs)
   - skill-orchestrator (exposed as the sole skill in ~/.agents/skills/)
   - Local BM25/TF-IDF registry + SHA-256 lockfile + fail-closed multi-host hooks
 
@@ -117,7 +117,7 @@ cp -a "$SRC_SKILL/references/conflict-matrix.md" "$SRC_SKILL/references/prompt-f
 chmod +x "$DEST_DIR/scripts/"*.py "$DEST_DIR/evals/"*.py
 echo "[3/7] Installed skill-orchestrator -> $DEST_DIR"
 
-# 5. Fetch upstream catalog (all 136 skills, vendor packs & hubs by default)
+# 5. Fetch upstream catalog (all 137 skills, vendor packs & hubs by default)
 if [[ "$FETCH_CATALOG" == true ]]; then
   FETCH_ARGS=(--manifest "$MANIFEST" --vault "$VAULT_DIR" --workers "$WORKERS")
   if [[ "$PRIMARY_ONLY" == true ]]; then

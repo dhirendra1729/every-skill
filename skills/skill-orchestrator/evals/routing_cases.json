@@ -28,7 +28,7 @@
     { "query": "give me high-end visual taste art direction for a distinctive portfolio website", "expected": "taste-skill" },
     { "query": "review my UI against Vercel Web Interface Guidelines for accessibility and UX best practices", "expected": "web-design-guidelines" },
     { "query": "build responsive accessible WCAG 2.1 AA frontend UI components with proper state", "expected": "frontend-ui-engineering" },
-    { "query": "design OKLCH dual-contrast tokens fluid typography and GSAP animations in DESIGN.md", "expected": "frontend-architect" },
+    { "query": "structure a large frontend codebase feature-based folder organization state boundaries data-fetching layer and bundle budget", "expected": "frontend-architect" },
     { "query": "no-diff frontend audit of our slow React app for render performance duplication and a11y", "expected": "frontend-audit", "stack": ["react", "typescript"] },
     { "query": "run a structured 6-dimension VisualQuality-R1 design critique and remix suggestions", "expected": "design-critic" },
     { "query": "animate our brand logo into a kinetic motion design promo video storyboard", "expected": "motion-design" },

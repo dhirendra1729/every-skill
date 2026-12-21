@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "description": "Complete 139-entry developer skill catalog manifest (3 bundled in skill-vault/ + 136 upstream GitHub skills, vendor packs, and ecosystem hubs).",
+  "description": "Complete 139-entry developer skill catalog manifest (2 bundled in skill-vault/ + 137 upstream GitHub skills, vendor packs, and ecosystem hubs).",
   "repos": [
     {
       "repo": "mattpocock/skills",
@@ -133,6 +133,7 @@
       ]
     },
     { "repo": "pbakaus/impeccable", "category": "primary", "extract": [{ "src": ".agents/skills/impeccable", "dest": "impeccable" }] },
+    { "repo": "nimadorostkar/Claude-Skills-collection", "category": "primary", "extract": [{ "src": "skills/frontend/frontend-architecture", "dest": "frontend-architect" }] },
     { "repo": "nextlevelbuilder/ui-ux-pro-max-skill", "category": "primary", "extract": [{ "src": ".", "dest": "ui-ux-pro-max-skill" }] },
     { "repo": "panando/deep-research", "category": "primary", "extract": [{ "src": ".", "dest": "panando-deep-research" }] },
     { "repo": "mvanhorn/last30days-skill", "category": "primary", "extract": [{ "src": "skills/last30days", "dest": "last30days" }] },
