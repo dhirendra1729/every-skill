@@ -1,6 +1,6 @@
 # Skill Orchestrator + Full 139-Entry Developer Agent Skill Suite
 
-One command (`./setup.sh`) installs **the entire 139-entry developer skill catalog** (3 bundled custom MIT skills + 136 upstream catalog skills, vendor packs, and ecosystem hubs) into an **unlinked local vault (`~/.agents/skill-vault/`)**, exposes **only one ~120-token `skill-orchestrator/SKILL.md`** to your coding agent, builds the local BM25/TF-IDF search index + SHA-256 lockfile, and wires fail-closed safety hooks across **Antigravity**, **Claude Code**, **OpenAI Codex CLI**, **Cursor**, **Gemini CLI**, and **OpenCode**.
+One command (`./setup.sh`) installs **the entire 139-entry developer skill catalog** into a single **unlinked local vault (`~/.agents/skill-vault/`)**, exposes **only one ~120-token `skill-orchestrator/SKILL.md`** to your coding agent, builds the local BM25/TF-IDF search index + SHA-256 lockfile, and wires fail-closed safety hooks across **Antigravity**, **Claude Code**, **OpenAI Codex CLI**, **Cursor**, **Gemini CLI**, and **OpenCode**.
 
 ---
 
@@ -14,7 +14,7 @@ cd <your-repo>
 
 That single command automatically:
 1. Moves any existing `~/.agents/skills/*` into `~/.agents/skill-vault/` (skipping duplicates).
-2. Installs the **3 bundled custom MIT skills** (`deep-problem-research`, `frontend-architect`, `seo-engineering`) directly into `~/.agents/skill-vault/`.
+2. Copies the bundled vault skills from `skill-vault/` (`deep-problem-research`, `frontend-architect`, `seo-engineering`) into `~/.agents/skill-vault/`.
 3. Downloads **all 136 upstream skills, official vendor packs, and ecosystem hubs** listed in [`catalog-manifest.json`](./catalog-manifest.json) from GitHub using `fetch_vault.py` (with `DO_NOT_TRACK=1` & `DISABLE_TELEMETRY=1`, parallel shallow clones, sparse checkout for `bytedance/deer-flow`, and pinned commit fetch for archived `edit-article`).
 4. Installs `skill-orchestrator` as the **sole exposed skill** in `~/.agents/skills/skill-orchestrator/`.
 5. Compiles `references/registry.json`, `references/registry-packs.json`, and SHA-256 `references/skills-lock.json`, then verifies every lock hash.
@@ -28,7 +28,7 @@ That single command automatically:
 | *(none)* | **Full install**: all 139 entries (primary + packs + hubs) + orchestrator + hooks + verification. |
 | `--no-hubs` | Skip the 5 large ecosystem aggregator hub repos (~650 MB smaller, faster clone). |
 | `--primary-only` | Download only the curated primary individual skills (fastest, smallest footprint). |
-| `--skip-fetch` | Skip downloading upstream GitHub repos (install orchestrator + 3 custom skills + any local skills only). |
+| `--skip-fetch` | Skip downloading upstream GitHub repos (install orchestrator + bundled `skill-vault/` skills + any local skills only). |
 | `--no-hooks` | Preview hook config changes (`--dry-run`) without modifying `~/.claude`, `~/.codex`, or `~/.gemini`. |
 | `--skip-secondary` | Skip compiling the secondary mega-packs search index. |
 | `--workers N` | Set parallel `git clone` worker count (default: `6`). |
@@ -38,7 +38,7 @@ That single command automatically:
 
 ## What's Inside the 139-Entry Skill Suite
 
-- **Bundled Directly (`custom-skills/`, MIT)**:
+- **Included in `skill-vault/` (MIT)**:
   - `deep-problem-research` — Multi-phase web/academic research, citation verification, ADRs, EARS PRDs, RFCs
   - `frontend-architect` — OKLCH dual-contrast tokens, fluid typography, `DESIGN.md`, motion choreography, headless browser QA
   - `seo-engineering` — Full-stack raw-vs-rendered HTML audits, SERPs, AI crawler readiness, CI SEO gates
@@ -157,7 +157,7 @@ flowchart TD
 ├── .gitignore
 ├── setup.sh                            # Single-command full installer (no flags required)
 ├── catalog-manifest.json               # All 136 upstream GitHub repos, subpaths & pinned commits
-├── custom-skills/                      # 3 bundled custom MIT skills
+├── skill-vault/                        # Main vault (3 bundled skills; ./setup.sh fetches remaining 136 here)
 │   ├── deep-problem-research/
 │   ├── frontend-architect/
 │   └── seo-engineering/
@@ -175,5 +175,5 @@ flowchart TD
 
 ## License
 
-- The orchestrator (`skills/skill-orchestrator/`), `setup.sh`, `catalog-manifest.json`, and `custom-skills/` are licensed under the **MIT License** — see [LICENSE](./LICENSE).
+- The orchestrator (`skills/skill-orchestrator/`), `setup.sh`, `catalog-manifest.json`, and bundled `skill-vault/` skills are licensed under the **MIT License** — see [LICENSE](./LICENSE).
 - Third-party skills downloaded automatically into your local `~/.agents/skill-vault/` retain their respective upstream licenses and ownership.

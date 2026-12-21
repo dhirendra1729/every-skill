@@ -4,7 +4,7 @@ set -euo pipefail
 # Single-command installer for the full Skill Suite (139 entries) + 4-Phase Skill Orchestrator
 # Running `./setup.sh` with NO flags sets up everything end-to-end:
 #   1. Moves any existing ~/.agents/skills/* into ~/.agents/skill-vault/
-#   2. Installs the 3 bundled custom MIT skills into ~/.agents/skill-vault/
+#   2. Copies bundled skills from skill-vault/ into ~/.agents/skill-vault/
 #   3. Downloads all 136 upstream catalog skills, vendor packs & ecosystem hubs from GitHub
 #   4. Installs skill-orchestrator into ~/.agents/skills/skill-orchestrator/
 #   5. Compiles registry.json, registry-packs.json & SHA-256 skills-lock.json
@@ -13,7 +13,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_SKILL="$REPO_ROOT/skills/skill-orchestrator"
-CUSTOM_DIR="$REPO_ROOT/custom-skills"
+SRC_VAULT="$REPO_ROOT/skill-vault"
 MANIFEST="$REPO_ROOT/catalog-manifest.json"
 VAULT_DIR="${SKILL_VAULT_ROOT:-$HOME/.agents/skill-vault}"
 DEST_DIR="$HOME/.agents/skills/skill-orchestrator"
@@ -30,8 +30,7 @@ usage() {
 Usage: ./setup.sh [options]
 
 Running `./setup.sh` with no flags installs the ENTIRE package:
-  - 3 bundled custom skills (deep-problem-research, frontend-architect, seo-engineering)
-  - 136 upstream catalog skills, official vendor packs, and ecosystem hubs
+  - Full 139-entry skill vault (bundled skills in skill-vault/ + 136 upstream catalog repos/packs/hubs)
   - skill-orchestrator (exposed as the sole skill in ~/.agents/skills/)
   - Local BM25/TF-IDF registry + SHA-256 lockfile + fail-closed multi-host hooks
 
@@ -96,19 +95,19 @@ for item in "$SKILLS_PARENT"/*; do
 done
 echo "[1/7] Vault ready at $VAULT_DIR (migrated $MOVED existing skill folder(s))"
 
-# 3. Install bundled custom MIT skills into vault
-CUSTOM_COUNT=0
-if [[ -d "$CUSTOM_DIR" ]]; then
-  for sdir in "$CUSTOM_DIR"/*; do
+# 3. Copy bundled vault skills into main vault
+BUNDLED_COUNT=0
+if [[ -d "$SRC_VAULT" ]]; then
+  for sdir in "$SRC_VAULT"/*; do
     [[ -d "$sdir" ]] || continue
     sname="$(basename "$sdir")"
     if [[ ! -e "$VAULT_DIR/$sname" ]]; then
       cp -a "$sdir" "$VAULT_DIR/$sname"
-      CUSTOM_COUNT=$((CUSTOM_COUNT + 1))
+      BUNDLED_COUNT=$((BUNDLED_COUNT + 1))
     fi
   done
 fi
-echo "[2/7] Bundled custom skills ensured in vault (+$CUSTOM_COUNT new)"
+echo "[2/7] Bundled vault skills ensured in $VAULT_DIR (+$BUNDLED_COUNT new)"
 
 # 4. Install skill-orchestrator as the sole exposed skill
 mkdir -p "$DEST_DIR"

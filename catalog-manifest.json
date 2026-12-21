@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "description": "Complete 139-entry developer skill catalog manifest (3 bundled custom skills + 136 upstream GitHub skills, vendor packs, and ecosystem hubs).",
+  "description": "Complete 139-entry developer skill catalog manifest (3 bundled in skill-vault/ + 136 upstream GitHub skills, vendor packs, and ecosystem hubs).",
   "repos": [
     {
       "repo": "mattpocock/skills",
