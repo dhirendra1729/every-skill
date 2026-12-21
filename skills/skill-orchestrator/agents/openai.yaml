@@ -1,0 +1,18 @@
+interface:
+  display_name: "Skill Orchestrator"
+  short_description: "Deterministic 4-phase vault router, Kahn DAG scheduler, and Project Doctor (/improve) for 100+ skills."
+  default_prompt: "Use $skill-orchestrator to refine the task spec, route to the optimal vault skills via match_skills.py, execute waves in isolated subagents, and verify with a fresh read-only evaluator."
+
+policy:
+  allow_implicit_invocation: true
+  require_plan_approval_for_multi_skill: true
+  max_parallel_subagents: 3
+  max_retries_per_step: 3
+
+dependencies:
+  runtime:
+    - python3 >= 3.11
+  optional:
+    - bwrap (bubblewrap OS sandbox)
+    - git
+

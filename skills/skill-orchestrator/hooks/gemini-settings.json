@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "^(run_shell_command|read_file|write_file|replace)$",
+        "hooks": [
+          {
+            "name": "skill-orchestrator-policy-gate",
+            "type": "command",
+            "command": "python3 ~/.agents/skills/skill-orchestrator/scripts/policy_gate.py --host gemini",
+            "timeout": 10000
+          }
+        ]
+      }
+    ]
+  }
+}
+

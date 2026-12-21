@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Edit|Write|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.agents/skills/skill-orchestrator/scripts/policy_gate.py --host codex",
+            "timeout": 10,
+            "onFailure": "block",
+            "statusMessage": "Orchestrator policy gate"
+          }
+        ]
+      }
+    ]
+  }
+}
+

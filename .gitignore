@@ -1,0 +1,23 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Machine-local compiled vault indexes & lockfiles (generated per machine by build_registry.py)
+skills/skill-orchestrator/references/registry.json
+skills/skill-orchestrator/references/registry-packs.json
+skills/skill-orchestrator/references/skills-lock.json
+
+# Runtime orchestrator checkpoints & caches
+.orchestrator/
+*.bak.*
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+

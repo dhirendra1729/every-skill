@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.2.0",
+  "generated_at": "2026-12-21T00:00:00Z",
+  "vault_root": "~/.agents/skill-vault",
+  "corpus_stats": {
+    "skill_count": 1,
+    "avg_doc_len": 14.0,
+    "df": {
+      "postgres": 1,
+      "rls": 1,
+      "supabase": 1,
+      "sql": 1
+    }
+  },
+  "symlink_warnings": [],
+  "skills": [
+    {
+      "id": "supabase-postgres-best-practices",
+      "name": "supabase-postgres-best-practices",
+      "tier": "primary",
+      "pack": null,
+      "path": "supabase-postgres-best-practices/SKILL.md",
+      "dir_path": "supabase-postgres-best-practices",
+      "source_commit": "local-vault",
+      "tree_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "description": "Postgres best practices, RLS row level security, schema design, migrations, and query tuning.",
+      "stack": ["postgres", "supabase"],
+      "sdlc_phase": "backend",
+      "invocation_policy": "auto",
+      "risk_tier": "high",
+      "capabilities": ["db_write", "env_read", "file_read", "file_write"],
+      "has_scripts": false,
+      "body_lines": 214,
+      "est_body_tokens": 1850,
+      "id_tokens": ["supabase", "postgres", "practice"],
+      "tokens": ["supabase", "postgres", "rls", "sql", "schema", "migration"],
+      "tf_weights": {
+        "supabase": 5.2,
+        "postgres": 5.2,
+        "rls": 1.0,
+        "sql": 1.0
+      }
+    }
+  ]
+}
+

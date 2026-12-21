@@ -1,0 +1,33 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.agents/skills/skill-orchestrator/scripts/policy_gate.py --host claude",
+            "timeout": 10,
+            "onFailure": "block",
+            "statusMessage": "Orchestrator policy gate"
+          }
+        ]
+      }
+    ],
+    "PreSkillShellCommand": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.agents/skills/skill-orchestrator/scripts/policy_gate.py --host claude",
+            "timeout": 10,
+            "onFailure": "block",
+            "statusMessage": "Orchestrator skill shell guard"
+          }
+        ]
+      }
+    ]
+  }
+}
+

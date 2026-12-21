@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "python3 ~/.agents/skills/skill-orchestrator/scripts/policy_gate.py --host cursor",
+        "failClosed": true,
+        "timeout": 10
+      }
+    ],
+    "beforeReadFile": [
+      {
+        "command": "python3 ~/.agents/skills/skill-orchestrator/scripts/policy_gate.py --host cursor",
+        "failClosed": true,
+        "timeout": 10
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "python3 ~/.agents/skills/skill-orchestrator/scripts/policy_gate.py --host cursor",
+        "failClosed": true,
+        "timeout": 10
+      }
+    ]
+  }
+}
+

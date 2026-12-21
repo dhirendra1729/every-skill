@@ -1,0 +1,18 @@
+{
+  "skill-orchestrator-policy-gate": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command|read_file|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.agents/skills/skill-orchestrator/scripts/policy_gate.py --host antigravity",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+
