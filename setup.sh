@@ -1,28 +1,47 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Portable installer for skill-orchestrator (Vault + Local Indexer + Fail-Closed Multi-Host Hooks)
-# Usage:
-#   ./setup.sh [--migrate-vault] [--install-hooks] [--skip-secondary] [--vault DIR] [--dest DIR]
+# Single-command installer for the full Skill Suite (139 entries) + 4-Phase Skill Orchestrator
+# Running `./setup.sh` with NO flags sets up everything end-to-end:
+#   1. Moves any existing ~/.agents/skills/* into ~/.agents/skill-vault/
+#   2. Installs the 3 bundled custom MIT skills into ~/.agents/skill-vault/
+#   3. Downloads all 136 upstream catalog skills, vendor packs & ecosystem hubs from GitHub
+#   4. Installs skill-orchestrator into ~/.agents/skills/skill-orchestrator/
+#   5. Compiles registry.json, registry-packs.json & SHA-256 skills-lock.json
+#   6. Wires fail-closed policy_gate.py host hooks (with timestamped .bak backups)
+#   7. Runs Tier 1 structural/security verification & OS sandbox probe
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_SKILL="$REPO_ROOT/skills/skill-orchestrator"
+CUSTOM_DIR="$REPO_ROOT/custom-skills"
+MANIFEST="$REPO_ROOT/catalog-manifest.json"
 VAULT_DIR="${SKILL_VAULT_ROOT:-$HOME/.agents/skill-vault}"
 DEST_DIR="$HOME/.agents/skills/skill-orchestrator"
-MIGRATE_VAULT=false
-INSTALL_HOOKS=false
+
+FETCH_CATALOG=true
+NO_HUBS=false
+PRIMARY_ONLY=false
+INSTALL_HOOKS=true
 SKIP_SECONDARY=false
+WORKERS=6
 
 usage() {
   cat <<'EOF'
 Usage: ./setup.sh [options]
 
-Options:
-  --migrate-vault   Move existing skills in ~/.agents/skills/* (except skill-orchestrator)
-                    into ~/.agents/skill-vault/ so only skill-orchestrator is exposed.
-  --install-hooks   Non-destructively merge fail-closed policy_gate.py hooks into live
-                    Antigravity, Claude Code, Codex CLI, and Gemini CLI configs (creates .bak backups).
-  --skip-secondary  Skip compiling the secondary mega-packs index (faster build).
+Running `./setup.sh` with no flags installs the ENTIRE package:
+  - 3 bundled custom skills (deep-problem-research, frontend-architect, seo-engineering)
+  - 136 upstream catalog skills, official vendor packs, and ecosystem hubs
+  - skill-orchestrator (exposed as the sole skill in ~/.agents/skills/)
+  - Local BM25/TF-IDF registry + SHA-256 lockfile + fail-closed multi-host hooks
+
+Optional flags:
+  --primary-only    Download only primary individual skills (faster, smaller disk footprint).
+  --no-hubs         Skip the 5 large ecosystem aggregator hub repos (~650 MB savings).
+  --skip-fetch      Do not download upstream skills from GitHub (local/custom skills only).
+  --skip-secondary  Skip compiling the secondary mega-packs search index.
+  --no-hooks        Preview host hook changes without modifying ~/.claude, ~/.codex, or ~/.gemini configs.
+  --workers N       Parallel git clone workers (default: 6).
   --vault DIR       Custom vault directory (default: ~/.agents/skill-vault).
   --dest DIR        Custom install path (default: ~/.agents/skills/skill-orchestrator).
   -h, --help        Show this help message.
@@ -31,9 +50,12 @@ EOF
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --migrate-vault)  MIGRATE_VAULT=true; shift ;;
-    --install-hooks)  INSTALL_HOOKS=true; shift ;;
+    --primary-only)   PRIMARY_ONLY=true; shift ;;
+    --no-hubs)        NO_HUBS=true; shift ;;
+    --skip-fetch)     FETCH_CATALOG=false; shift ;;
     --skip-secondary) SKIP_SECONDARY=true; shift ;;
+    --no-hooks)       INSTALL_HOOKS=false; shift ;;
+    --workers)        WORKERS="$2"; shift 2 ;;
     --vault)          VAULT_DIR="$2"; shift 2 ;;
     --dest)           DEST_DIR="$2"; shift 2 ;;
     -h|--help)        usage; exit 0 ;;
@@ -41,77 +63,110 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# 1. Verify Python 3.11+
+export DO_NOT_TRACK=1
+export DISABLE_TELEMETRY=1
+
+# 1. Prerequisites
 if ! command -v python3 >/dev/null 2>&1; then
   echo "Error: python3 (3.11+) is required." >&2
   exit 1
 fi
 python3 -c 'import sys; assert sys.version_info >= (3, 11), f"Need Python 3.11+, found {sys.version}"'
 
-# 2. Ensure vault directory exists and optionally migrate existing skills
-mkdir -p "$VAULT_DIR" "$(dirname "$DEST_DIR")"
-
-if [[ "$MIGRATE_VAULT" == true ]]; then
-  SKILLS_PARENT="$(dirname "$DEST_DIR")"
-  MOVED=0
-  for item in "$SKILLS_PARENT"/*; do
-    [[ -e "$item" ]] || continue
-    base="$(basename "$item")"
-    if [[ "$base" != "skill-orchestrator" ]]; then
-      if [[ -e "$VAULT_DIR/$base" ]]; then
-        echo "Skipping move for '$base' (already exists in $VAULT_DIR)"
-      else
-        mv "$item" "$VAULT_DIR/"
-        MOVED=$((MOVED + 1))
-      fi
-    fi
-  done
-  echo "[1/5] Migrated $MOVED existing skill folder(s) into $VAULT_DIR"
-else
-  echo "[1/5] Vault directory ready: $VAULT_DIR (pass --migrate-vault to move existing ~/.agents/skills/*)"
+if [[ "$FETCH_CATALOG" == true ]] && ! command -v git >/dev/null 2>&1; then
+  echo "Error: git is required to download upstream skills (or re-run with --skip-fetch)." >&2
+  exit 1
 fi
 
-# 3. Copy skill-orchestrator into destination (preserving any existing compiled references if updating)
+# 2. Migrate any existing skills out of ~/.agents/skills/* into the unlinked vault
+mkdir -p "$VAULT_DIR" "$(dirname "$DEST_DIR")"
+SKILLS_PARENT="$(dirname "$DEST_DIR")"
+MOVED=0
+for item in "$SKILLS_PARENT"/*; do
+  [[ -e "$item" ]] || continue
+  base="$(basename "$item")"
+  if [[ "$base" != "skill-orchestrator" ]]; then
+    if [[ -e "$VAULT_DIR/$base" ]]; then
+      echo "  Skipping move for '$base' (already present in $VAULT_DIR)"
+    else
+      mv "$item" "$VAULT_DIR/"
+      MOVED=$((MOVED + 1))
+    fi
+  fi
+done
+echo "[1/7] Vault ready at $VAULT_DIR (migrated $MOVED existing skill folder(s))"
+
+# 3. Install bundled custom MIT skills into vault
+CUSTOM_COUNT=0
+if [[ -d "$CUSTOM_DIR" ]]; then
+  for sdir in "$CUSTOM_DIR"/*; do
+    [[ -d "$sdir" ]] || continue
+    sname="$(basename "$sdir")"
+    if [[ ! -e "$VAULT_DIR/$sname" ]]; then
+      cp -a "$sdir" "$VAULT_DIR/$sname"
+      CUSTOM_COUNT=$((CUSTOM_COUNT + 1))
+    fi
+  done
+fi
+echo "[2/7] Bundled custom skills ensured in vault (+$CUSTOM_COUNT new)"
+
+# 4. Install skill-orchestrator as the sole exposed skill
 mkdir -p "$DEST_DIR"
 cp -a "$SRC_SKILL/SKILL.md" "$SRC_SKILL/agents" "$SRC_SKILL/hooks" "$SRC_SKILL/evals" "$SRC_SKILL/scripts" "$DEST_DIR/"
 mkdir -p "$DEST_DIR/references"
 cp -a "$SRC_SKILL/references/conflict-matrix.md" "$SRC_SKILL/references/prompt-frameworks.md" "$SRC_SKILL/references/registry.example.json" "$DEST_DIR/references/"
 chmod +x "$DEST_DIR/scripts/"*.py "$DEST_DIR/evals/"*.py
-echo "[2/5] Installed skill-orchestrator -> $DEST_DIR"
+echo "[3/7] Installed skill-orchestrator -> $DEST_DIR"
 
-# 4. Build local vault registry & SHA-256 lockfile if vault is non-empty
+# 5. Fetch upstream catalog (all 136 skills, vendor packs & hubs by default)
+if [[ "$FETCH_CATALOG" == true ]]; then
+  FETCH_ARGS=(--manifest "$MANIFEST" --vault "$VAULT_DIR" --workers "$WORKERS")
+  if [[ "$PRIMARY_ONLY" == true ]]; then
+    FETCH_ARGS+=(--primary-only)
+  elif [[ "$NO_HUBS" == true ]]; then
+    FETCH_ARGS+=(--no-hubs)
+  fi
+  echo "[4/7] Downloading full catalog from upstream GitHub into $VAULT_DIR..."
+  python3 "$DEST_DIR/scripts/fetch_vault.py" "${FETCH_ARGS[@]}"
+else
+  echo "[4/7] Skipped upstream download (--skip-fetch)."
+fi
+
+# 6. Compile local registry & SHA-256 lockfile
 VAULT_COUNT="$(find "$VAULT_DIR" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')"
 if [[ "$VAULT_COUNT" -gt 0 ]]; then
   BUILD_ARGS=(--vault "$VAULT_DIR")
   if [[ "$SKIP_SECONDARY" == true ]]; then
     BUILD_ARGS+=(--skip-secondary)
   fi
-  echo "[3/5] Compiling registry.json & skills-lock.json for $VAULT_COUNT vault folder(s)..."
+  echo "[5/7] Compiling registry.json & skills-lock.json for $VAULT_COUNT vault folder(s)..."
   python3 "$DEST_DIR/scripts/build_registry.py" "${BUILD_ARGS[@]}"
   python3 "$DEST_DIR/scripts/build_registry.py" --vault "$VAULT_DIR" --verify-lock
 else
-  echo "[3/5] Vault ($VAULT_DIR) is currently empty. Add skills to $VAULT_DIR, then run:"
-  echo "      python3 $DEST_DIR/scripts/build_registry.py"
+  echo "[5/7] Vault is empty; skipped registry build."
 fi
 
-# 5. Host hooks (dry-run or apply)
+# 7. Wire fail-closed host hooks (with timestamped .bak backups)
 if [[ "$INSTALL_HOOKS" == true ]]; then
-  echo "[4/5] Merging fail-closed host hooks into live configs (with .bak backups)..."
+  echo "[6/7] Wiring fail-closed policy_gate.py host hooks (with .bak backups)..."
   python3 "$DEST_DIR/scripts/install_hooks.py" --apply
 else
-  echo "[4/5] Host hooks not yet wired (preview below). Run with --install-hooks to apply:"
+  echo "[6/7] Previewing host hooks (--no-hooks specified):"
   python3 "$DEST_DIR/scripts/install_hooks.py" --dry-run
 fi
 
-# 6. Sandbox probe
-echo "[5/5] Checking OS sandbox (Linux bubblewrap / bwrap)..."
+# 8. Verify sandbox & Tier 1 CI
+echo "[7/7] Checking OS sandbox (bwrap) & Tier 1 structural verification..."
 if python3 "$DEST_DIR/scripts/sandbox_exec.py" --check; then
-  echo "Sandbox ready."
+  echo "  OS sandbox ready."
 else
-  echo "Note: Linux bwrap unavailable or restricted on this host. Policy hooks still enforce Layer 1-2 gates."
+  echo "  Note: Linux bwrap unavailable or restricted on this host; Layer 1-2 hook & lock gates remain active."
+fi
+if [[ -f "$DEST_DIR/references/registry.json" ]]; then
+  python3 "$DEST_DIR/evals/tier1_structural.py" || echo "  Note: Some Tier 1 checks reported warnings (e.g., if --primary-only skipped a referenced skill)."
 fi
 
 echo ""
-echo "Setup complete! Open a fresh agent session so it discovers only:"
+echo "All done! ($VAULT_COUNT folders in $VAULT_DIR)"
+echo "Open a fresh agent session — your agent now sees only:"
 echo "  $DEST_DIR/SKILL.md"
-

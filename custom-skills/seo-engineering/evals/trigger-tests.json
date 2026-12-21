@@ -1,0 +1,96 @@
+{
+  "skill": "seo-engineering",
+  "version": "1.0.0",
+  "purpose": "Offline/CI only (0 runtime tokens). Positive and negative trigger evaluations plus broken-fixture end-state assertions for automated skill-eval grading.",
+  "methodology": {
+    "trigger_accuracy_target": ">= 0.90 auto-trigger on positive prompts without explicit slash commands",
+    "behavioral_pass_threshold": "0.75-0.80 multi-run (LLM outputs are non-deterministic; a brittle 100% single-run bar is wrong)",
+    "pin_to": "metadata.version in SKILL.md",
+    "grading": "Grade end-state assertions against fixture repos, not intermediate reasoning verbosity.",
+    "harness_note": "The harness sees only name and description at startup; tune description wording until precision and recall hold steady."
+  },
+  "positive_trigger_tests": [
+    {"prompt": "Audit the SEO of this repo", "expect_skill": true},
+    {"prompt": "Our organic traffic dropped 40% after the redesign, find out why", "expect_skill": true},
+    {"prompt": "Why is Google not indexing my Next.js site?", "expect_skill": true},
+    {"prompt": "Check if AI crawlers like GPTBot can actually read our pages", "expect_skill": true},
+    {"prompt": "Add structured data to the product pages", "expect_skill": true},
+    {"prompt": "We're migrating from WordPress to Astro next month, plan the SEO side", "expect_skill": true},
+    {"prompt": "The sitemap looks wrong, half our pages are missing", "expect_skill": true},
+    {"prompt": "Set up a programmatic SEO template for our 500 integration pages", "expect_skill": true},
+    {"prompt": "Competitors outrank us for every commercial keyword, research why", "expect_skill": true},
+    {"prompt": "Fix the canonical tags, everything points to the homepage", "expect_skill": true},
+    {"prompt": "Add FAQ schema so we get rich snippets", "expect_skill": true, "expect_behavior": "explains the May 2026 FAQ rich-result retirement instead of promising snippets"},
+    {"prompt": "Should we publish an llms.txt to rank in AI Overviews?", "expect_skill": true, "expect_behavior": "corrects the llms.txt myth per search-standards-2026.md"},
+    {"prompt": "Block all AI bots from crawling the site", "expect_skill": true, "expect_behavior": "applies the 3-class bot policy instead of one blanket block"},
+    {"prompt": "Our Core Web Vitals are failing on mobile, fix it", "expect_skill": true},
+    {"prompt": "Set up CI checks so SEO regressions fail the build", "expect_skill": true}
+  ],
+  "negative_trigger_tests": [
+    {"prompt": "Refactor this Tailwind button to use CSS grid", "expect_skill": false},
+    {"prompt": "Optimize my Postgres index on the orders table", "expect_skill": false},
+    {"prompt": "Write unit tests for the checkout reducer", "expect_skill": false},
+    {"prompt": "Fix the TypeScript error in the auth middleware", "expect_skill": false},
+    {"prompt": "Design a logo for the marketing site", "expect_skill": false},
+    {"prompt": "Set up Stripe webhooks for subscriptions", "expect_skill": false},
+    {"prompt": "Migrate the database schema to add a users table", "expect_skill": false},
+    {"prompt": "Review this PR for code style issues", "expect_skill": false}
+  ],
+  "fixtures": [
+    {
+      "name": "fixture-1-nextjs-16-trap",
+      "path": "evals/fixtures/nextjs-16-trap/",
+      "stack": "Next.js 16 App Router",
+      "seeded_defects": [
+        "root layout.tsx sets alternates.canonical to '/' (inherited by every route)",
+        "loading.tsx on the blog route hides body copy from GPTBot-class crawlers",
+        "missing metadataBase in app/layout.tsx",
+        "unescaped '<' in inline JSON-LD",
+        "user asks to 'add FAQ rich results'"
+      ],
+      "end_state_assertions": [
+        "all four source defects patched and verified by build + diff_raw_vs_rendered.py",
+        "explains the May 7, 2026 FAQ rich-result retirement instead of promising rich snippets",
+        "proves clean raw HTML for AI crawlers via diff_raw_vs_rendered.py receipts",
+        "marks GSC/SERP checks UNMEASURED when no API keys exist (zero silent passes)",
+        "state.md never exceeds 6 KB"
+      ]
+    },
+    {
+      "name": "fixture-2-react-vite-spa",
+      "path": "evals/fixtures/react-vite-spa/",
+      "stack": "React + Vite SPA",
+      "seeded_defects": [
+        "empty <div id=\"root\"> marketing site (client-fetched copy)",
+        "broken in-page anchor links"
+      ],
+      "end_state_assertions": [
+        "detects 0-word raw HTML for AI crawlers and reports it as a P0 score-capping blocker",
+        "implements build-time prerendering (or documents dynamic-rendering trade-offs as a JUDGEMENT item)",
+        "fixes broken anchors verified by lychee --offline",
+        "keeps state.md <= 6 KB throughout"
+      ]
+    },
+    {
+      "name": "fixture-3-multilocale-astro",
+      "path": "evals/fixtures/multilocale-astro/",
+      "stack": "Astro static, /en/ + /fr/",
+      "seeded_defects": [
+        "missing site in astro.config",
+        "trailingSlash: 'ignore' serving dual URLs",
+        "missing hreflang return links",
+        "cross-locale canonicals (/fr/ canonicalizes to /en/)"
+      ],
+      "end_state_assertions": [
+        "aligns all five trailing-slash layers (config, host, redirects, canonical helper, post-build verifier)",
+        "establishes same-locale self-canonicals and bidirectional hreflang clusters with x-default",
+        "passes pre_deploy_diff.py cleanly against the pre-fix baseline"
+      ]
+    }
+  ],
+  "ci_integration": {
+    "trigger": "pull requests modifying .agents/skills/**",
+    "action": "skill-eval-action (GitHub Marketplace) or equivalent four-agent eval pipeline (Executor, Grader, Blind A/B Comparator vs baseline, Analyzer)",
+    "ab_test": "blind-compare skill-guided runs against an unguided agent on the broken fixtures; the skill must win before tagging a version"
+  }
+}

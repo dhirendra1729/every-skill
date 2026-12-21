@@ -1,0 +1,215 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Complete 139-entry developer skill catalog manifest (3 bundled custom skills + 136 upstream GitHub skills, vendor packs, and ecosystem hubs).",
+  "repos": [
+    {
+      "repo": "mattpocock/skills",
+      "category": "primary",
+      "extract": [
+        { "src": "skills/productivity/grill-me", "dest": "grill-me" },
+        { "src": "skills/productivity/grilling", "dest": "grilling" },
+        { "src": "skills/engineering/grill-with-docs", "dest": "grill-with-docs" },
+        { "src": "skills/engineering/domain-modeling", "dest": "domain-modeling" },
+        { "src": "skills/engineering/to-spec", "dest": "to-spec" },
+        { "src": "skills/engineering/to-tickets", "dest": "to-tickets" },
+        { "src": "skills/engineering/wayfinder", "dest": "wayfinder" },
+        { "src": "skills/engineering/triage", "dest": "triage" },
+        { "src": "skills/engineering/ask-matt", "dest": "ask-matt" },
+        { "src": "skills/engineering/codebase-design", "dest": "codebase-design" },
+        { "src": "skills/engineering/implement", "dest": "implement" },
+        { "src": "skills/engineering/implement-spec", "dest": "implement-spec" },
+        { "src": "skills/engineering/improve-codebase-architecture", "dest": "improve-codebase-architecture" },
+        { "src": "skills/engineering/diagnosing-bugs", "dest": "diagnosing-bugs" },
+        { "src": "skills/engineering/code-review", "dest": "code-review" },
+        { "src": "skills/engineering/retro", "dest": "retro" },
+        { "src": "skills/misc/git-guardrails-claude-code", "dest": "git-guardrails-claude-code" },
+        { "src": "skills/in-progress/ea", "dest": "ea" },
+        { "src": "skills/in-progress/claude-handoff", "dest": "claude-handoff" }
+      ]
+    },
+    {
+      "repo": "addyosmani/agent-skills",
+      "category": "primary",
+      "extract": [
+        { "src": "skills/interview-me", "dest": "interview-me" },
+        { "src": "skills/spec-driven-development", "dest": "spec-driven-development" },
+        { "src": "skills/planning-and-task-breakdown", "dest": "planning-and-task-breakdown" },
+        { "src": "skills/source-driven-development", "dest": "source-driven-development" },
+        { "src": "skills/context-engineering", "dest": "context-engineering" },
+        { "src": "skills/frontend-ui-engineering", "dest": "frontend-ui-engineering" },
+        { "src": "skills/api-and-interface-design", "dest": "api-and-interface-design" },
+        { "src": "skills/incremental-implementation", "dest": "incremental-implementation" },
+        { "src": "skills/doubt-driven-development", "dest": "doubt-driven-development" },
+        { "src": "skills/debugging-and-error-recovery", "dest": "debugging-and-error-recovery" },
+        { "src": "skills/code-review-and-quality", "dest": "code-review-and-quality" },
+        { "src": "skills/deprecation-and-migration", "dest": "deprecation-and-migration" },
+        { "src": "skills/test-driven-development", "dest": "test-driven-development" },
+        { "src": "skills/browser-testing-with-devtools", "dest": "browser-testing-with-devtools" },
+        { "src": "skills/git-workflow-and-versioning", "dest": "git-workflow-and-versioning" },
+        { "src": "skills/ci-cd-and-automation", "dest": "ci-cd-and-automation" },
+        { "src": "skills/observability-and-instrumentation", "dest": "observability-and-instrumentation" },
+        { "src": "skills/shipping-and-launch", "dest": "shipping-and-launch" },
+        { "src": "skills/documentation-and-adrs", "dest": "documentation-and-adrs" }
+      ]
+    },
+    {
+      "repo": "obra/superpowers",
+      "category": "primary",
+      "extract": [
+        { "src": "skills/brainstorming", "dest": "brainstorming" },
+        { "src": "skills/writing-plans", "dest": "writing-plans" },
+        { "src": "skills/systematic-debugging", "dest": "systematic-debugging" },
+        { "src": "skills/verification-before-completion", "dest": "verification-before-completion" },
+        { "src": "skills/writing-skills", "dest": "writing-skills" }
+      ]
+    },
+    {
+      "repo": "bytedance/deer-flow",
+      "category": "primary",
+      "sparse_paths": ["skills"],
+      "extract": [
+        { "src": "skills/public/deep-research", "dest": "deep-research" },
+        { "src": "skills/public/github-deep-research", "dest": "github-deep-research" }
+      ]
+    },
+    {
+      "repo": "anthropics/skills",
+      "category": "primary",
+      "extract": [
+        { "src": "skills/docx", "dest": "docx" },
+        { "src": "skills/pdf", "dest": "pdf" },
+        { "src": "skills/pptx", "dest": "pptx" },
+        { "src": "skills/xlsx", "dest": "xlsx" },
+        { "src": "skills/skill-creator", "dest": "skill-creator" }
+      ]
+    },
+    {
+      "repo": "vercel-labs/agent-skills",
+      "category": "primary",
+      "extract": [
+        { "src": "skills/web-design-guidelines", "dest": "web-design-guidelines" }
+      ]
+    },
+    {
+      "repo": "cloudflare/security-audit-skill",
+      "category": "primary",
+      "extract": [
+        { "src": "skills/security-audit", "dest": "security-audit" }
+      ]
+    },
+    {
+      "repo": "cloudflare/skills",
+      "category": "primary",
+      "extract": [
+        { "src": "skills/web-perf", "dest": "web-perf" }
+      ]
+    },
+    {
+      "repo": "trailofbits/skills",
+      "category": "primary",
+      "extract": [
+        { "src": "plugins/differential-review/skills/differential-review", "dest": "differential-review" },
+        { "src": "plugins/insecure-defaults", "dest": "insecure-defaults" },
+        { "src": "plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor", "dest": "supply-chain-risk-auditor" },
+        { "src": "plugins/semgrep-rule-creator/skills/semgrep-rule-creator", "dest": "semgrep-rule-creator" },
+        { "src": "plugins/semgrep-rule-variant-creator/skills/semgrep-rule-variant-creator", "dest": "semgrep-rule-variant-creator" },
+        { "src": "plugins/sharp-edges/skills/sharp-edges", "dest": "sharp-edges" },
+        { "src": "plugins/agentic-actions-auditor/skills/agentic-actions-auditor", "dest": "agentic-actions-auditor" },
+        { "src": "plugins/audit-context-building/skills/audit-context-building", "dest": "audit-context-building" },
+        { "src": "plugins/variant-analysis/skills/variant-analysis", "dest": "variant-analysis" },
+        { "src": "plugins/fp-check/skills/fp-check", "dest": "fp-check" },
+        { "src": "plugins/cvss-scoring/skills/cvss-scoring", "dest": "cvss-scoring" },
+        { "src": "plugins/c-review/skills/c-review", "dest": "c-review" },
+        { "src": "plugins/rust-review/skills/rust-review", "dest": "rust-review" },
+        { "src": "plugins/dimensional-analysis/skills/dimensional-analysis", "dest": "dimensional-analysis" },
+        { "src": "plugins/vulnerability-triage-brocards/skills/vulnerability-triage-brocards", "dest": "vulnerability-triage-brocards" },
+        { "src": "plugins/entry-point-analyzer/skills/entry-point-analyzer", "dest": "entry-point-analyzer" },
+        { "src": "plugins/burpsuite-project-parser/skills/burpsuite-project-parser", "dest": "burpsuite-project-parser" },
+        { "src": "plugins/yara-authoring/skills/yara-rule-authoring", "dest": "yara-rule-authoring" },
+        { "src": "plugins/testing-handbook-skills", "dest": "testing-handbook-skills" },
+        { "src": "plugins/static-analysis", "dest": "static-analysis" },
+        { "src": "plugins/trailmark", "dest": "trailmark" },
+        { "src": "plugins/building-secure-contracts", "dest": "building-secure-contracts" }
+      ]
+    },
+    { "repo": "pbakaus/impeccable", "category": "primary", "extract": [{ "src": ".agents/skills/impeccable", "dest": "impeccable" }] },
+    { "repo": "nextlevelbuilder/ui-ux-pro-max-skill", "category": "primary", "extract": [{ "src": ".", "dest": "ui-ux-pro-max-skill" }] },
+    { "repo": "panando/deep-research", "category": "primary", "extract": [{ "src": ".", "dest": "panando-deep-research" }] },
+    { "repo": "mvanhorn/last30days-skill", "category": "primary", "extract": [{ "src": "skills/last30days", "dest": "last30days" }] },
+    { "repo": "nexu-io/open-design", "category": "primary", "extract": [{ "src": "skills/impeccable-design-polish", "dest": "impeccable-design-polish" }] },
+    { "repo": "Leonxlnx/taste-skill", "category": "primary", "extract": [{ "src": "skills/taste-skill", "dest": "taste-skill" }] },
+    { "repo": "Ozzeron/prompt-pack", "category": "primary", "extract": [{ "src": "prompts/review/frontend-audit", "dest": "frontend-audit" }] },
+    { "repo": "curiositech/some_claude_skills", "category": "primary", "extract": [{ "src": ".claude/skills/design-critic", "dest": "design-critic" }] },
+    { "repo": "ag47-pt/Website", "category": "primary", "extract": [{ "src": ".agents/skills/motion-design", "dest": "motion-design" }] },
+    { "repo": "alissimore/nexus-notes", "category": "primary", "extract": [{ "src": ".claude/skills/ui-styling", "dest": "ui-styling" }] },
+    { "repo": "cathrynlavery/diagram-design", "category": "primary", "extract": [{ "src": "skills/diagram-design", "dest": "diagram-design" }] },
+    { "repo": "tt-a1i/archify", "category": "primary", "extract": [{ "src": "archify", "dest": "archify" }] },
+    { "repo": "supabase/agent-skills", "category": "primary", "extract": [{ "src": "skills/supabase-postgres-best-practices", "dest": "supabase-postgres-best-practices" }, { "src": "skills/supabase", "dest": "supabase" }] },
+    { "repo": "DietrichGebert/ponytail", "category": "primary", "extract": [{ "src": "skills/ponytail", "dest": "ponytail" }] },
+    { "repo": "alibaba/open-code-review", "category": "primary", "extract": [{ "src": "skills/open-code-review", "dest": "open-code-review" }] },
+    { "repo": "awesome-skills/code-review-skill", "category": "primary", "extract": [{ "src": ".", "dest": "code-review-skill" }] },
+    { "repo": "mohi-devhub/antivibe", "category": "primary", "extract": [{ "src": ".", "dest": "antivibe" }] },
+    { "repo": "microsoft/playwright-cli", "category": "primary", "extract": [{ "src": "skills/playwright-cli", "dest": "playwright-cli" }] },
+    { "repo": "fugazi/test-automation-skills-agents", "category": "primary", "extract": [{ "src": "skills/playwright-e2e-testing", "dest": "playwright-e2e-testing" }] },
+    { "repo": "SawyerHood/dev-browser", "category": "primary", "extract": [{ "src": "skills/dev-browser", "dest": "dev-browser" }] },
+    { "repo": "lackeyjb/playwright-skill", "category": "primary", "extract": [{ "src": "skills/playwright-skill", "dest": "playwright-skill" }] },
+    { "repo": "blader/humanizer", "category": "primary", "extract": [{ "src": ".", "dest": "humanizer" }] },
+    { "repo": "virgiliojr94/book-to-skill", "category": "primary", "extract": [{ "src": ".", "dest": "book-to-skill" }] },
+    { "repo": "Bhanunamikaze/Agentic-SEO-Skill", "category": "primary", "extract": [{ "src": ".", "dest": "Agentic-SEO-Skill" }] },
+    { "repo": "devkindhq/github-seo-skill", "category": "primary", "extract": [{ "src": "skills/github-seo", "dest": "github-seo" }] },
+    { "repo": "skills-directory/skill-codex", "category": "primary", "extract": [{ "src": "plugins/skill-codex/skills/codex", "dest": "skill-codex" }] },
+
+    { "repo": "emilkowalski/skills", "category": "pack", "extract": [{ "src": ".", "dest": "emilkowalski-skills" }] },
+    { "repo": "ibelick/skills", "category": "pack", "extract": [{ "src": ".", "dest": "ibelick-ui-skills" }] },
+    { "repo": "jakubkrehel/skills", "category": "pack", "extract": [{ "src": ".", "dest": "jakubkrehel-skills" }] },
+    { "repo": "elayadesign/ai-design-skills", "category": "pack", "extract": [{ "src": ".", "dest": "ai-design-skills" }] },
+    { "repo": "ClickHouse/agent-skills", "category": "pack", "extract": [{ "src": ".", "dest": "ClickHouse-agent-skills" }] },
+    { "repo": "stripe/ai", "category": "pack", "extract": [{ "src": "providers/antigravity/plugin", "dest": "stripe-ai" }] },
+    { "repo": "hashicorp/agent-skills", "category": "pack", "extract": [{ "src": ".", "dest": "hashicorp-agent-skills" }] },
+    { "repo": "Kotlin/kotlin-agent-skills", "category": "pack", "extract": [{ "src": ".", "dest": "kotlin-agent-skills" }] },
+    { "repo": "google-gemini/gemini-skills", "category": "pack", "extract": [{ "src": ".", "dest": "gemini-skills" }] },
+    { "repo": "humanlayer/skills", "category": "pack", "extract": [{ "src": ".", "dest": "humanlayer-skills" }] },
+
+    { "repo": "Weizhena/Deep-Research-skills", "category": "pack", "extract": [{ "src": ".", "dest": "Deep-Research-skills" }] },
+    { "repo": "MengTo/Skills", "category": "pack", "extract": [{ "src": ".", "dest": "MengTo-Skills" }] },
+    { "repo": "openartifactsai/open-artifacts", "category": "pack", "extract": [{ "src": ".", "dest": "baoyu-design" }] },
+    { "repo": "Owl-Listener/designer-skills", "category": "pack", "extract": [{ "src": ".", "dest": "designer-skills" }] },
+    { "repo": "waynesutton/builder-skills", "category": "pack", "extract": [{ "src": ".", "dest": "convexskills" }] },
+    { "repo": "samber/cc-skills-golang", "category": "pack", "extract": [{ "src": ".", "dest": "cc-skills-golang" }] },
+    { "repo": "Aaronontheweb/dotnet-skills", "category": "pack", "extract": [{ "src": ".", "dest": "dotnet-skills" }] },
+    { "repo": "google/skills", "category": "pack", "extract": [{ "src": ".", "dest": "google-skills" }] },
+    { "repo": "microsoft/skills", "category": "pack", "extract": [{ "src": ".", "dest": "microsoft-skills" }] },
+    { "repo": "veniceai/skills", "category": "pack", "extract": [{ "src": ".", "dest": "veniceai-skills" }] },
+    { "repo": "alpacahq/alpaca-skills", "category": "pack", "extract": [{ "src": ".", "dest": "alpaca-skills" }] },
+    { "repo": "ciembor/agent-rules-books", "category": "pack", "extract": [{ "src": ".", "dest": "agent-rules-books" }] },
+    { "repo": "AgriciDaniel/claude-seo", "category": "pack", "extract": [{ "src": ".", "dest": "claude-seo" }] },
+    { "repo": "coreyhaines31/marketingskills", "category": "pack", "extract": [{ "src": ".", "dest": "marketingskills" }] },
+    { "repo": "gamedev-skills/awesome-gamedev-agent-skills", "category": "pack", "extract": [{ "src": ".", "dest": "awesome-gamedev-agent-skills" }] },
+    { "repo": "K-Dense-AI/scientific-agent-skills", "category": "pack", "extract": [{ "src": ".", "dest": "scientific-agent-skills" }] },
+    { "repo": "garrytan/gstack", "category": "pack", "extract": [{ "src": ".", "dest": "gstack" }] },
+    { "repo": "morluto/rea", "category": "pack", "extract": [{ "src": ".", "dest": "rea" }] },
+
+    { "repo": "Jeffallan/claude-skills", "category": "hub", "extract": [{ "src": ".", "dest": "Jeffallan-claude-skills" }] },
+    { "repo": "sickn33/agentic-awesome-skills", "category": "hub", "extract": [{ "src": ".", "dest": "sickn33-agentic-awesome-skills" }] },
+    { "repo": "ComposioHQ/awesome-claude-skills", "category": "hub", "extract": [{ "src": ".", "dest": "ComposioHQ-awesome-claude-skills" }] },
+    { "repo": "VoltAgent/awesome-agent-skills", "category": "hub", "extract": [{ "src": ".", "dest": "VoltAgent-awesome-agent-skills" }] },
+    { "repo": "hesreallyhim/awesome-claude-code", "category": "hub", "extract": [{ "src": ".", "dest": "hesreallyhim-awesome-claude-code" }] }
+  ],
+  "raw_files": [
+    {
+      "dest": "edit-article",
+      "category": "primary",
+      "files": [
+        {
+          "url": "https://raw.githubusercontent.com/mattpocock/skills/697d4ce9742da558fd1ba6697c8e9775e2e302dd/skills/personal/edit-article/SKILL.md",
+          "path": "SKILL.md"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/mattpocock/skills/697d4ce9742da558fd1ba6697c8e9775e2e302dd/skills/personal/edit-article/agents/openai.yaml",
+          "path": "agents/openai.yaml"
+        }
+      ]
+    }
+  ]
+}
+

@@ -1,0 +1,100 @@
+# .github/workflows/seo-checks.yml
+# Phase 7 CI guardrails. Copy into the target repo and adjust paths.
+# Gates: broken links, schema regressions, per-route SEO attribute drift,
+# Lighthouse CI budgets. Data checks (GSC/GA4) stay in the monitoring plan,
+# not CI, because they need credentials and settled windows.
+
+name: seo-checks
+
+on:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'src/**'
+      - 'pages/**'
+      - 'templates/**'
+      - 'public/**'
+      - 'next.config.*'
+      - 'astro.config.*'
+      - 'nuxt.config.*'
+      - 'svelte.config.*'
+  schedule:
+    # Weekly drift check on the default branch.
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # accurate git-based lastmod for sitemaps
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Adjust install/build to the repo's package manager.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Production build
+        run: npm run build
+        env:
+          CI: true
+
+      - name: Snapshot baseline (default branch only)
+        if: github.event_name == 'schedule' || github.ref == 'refs/heads/main'
+        run: |
+          python3 .agents/skills/seo-engineering/scripts/pre_deploy_diff.py \
+            --snapshot --root dist --out .seo-audit/ci
+        continue-on-error: true  # adjust 'dist' to the repo's build output dir
+
+      - name: Pre-deploy SEO diff (PRs against baseline artifact)
+        if: github.event_name == 'pull_request'
+        run: |
+          if [ -f baseline/seo-baseline.json ]; then
+            python3 .agents/skills/seo-engineering/scripts/pre_deploy_diff.py \
+              --baseline baseline/seo-baseline.json --root dist --out .seo-audit/ci
+          fi
+
+      - name: Validate structured data
+        run: |
+          python3 .agents/skills/seo-engineering/scripts/validate_schema.py \
+            --root dist --out .seo-audit/ci
+
+      - name: Internal link graph
+        run: |
+          python3 .agents/skills/seo-engineering/scripts/audit_link_graph.py \
+            --root dist --out .seo-audit/ci \
+            --commercial-prefix /products /pricing
+
+      - name: Offline link check (lychee)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --root-dir dist --no-progress dist
+          fail: true
+
+      - name: Lighthouse CI budgets
+        run: |
+          npm install -g @lhci/cli@latest
+          lhci autorun --collect.staticDistDir=dist
+        env:
+          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+        # Enforce budgets in lighthouserc.json: LCP <= 2.5s, INP <= 200ms,
+        # CLS <= 0.1 as error-level assertions on key routes.
+
+      - name: Upload audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seo-audit-ci
+          path: .seo-audit/ci/
+          retention-days: 30
