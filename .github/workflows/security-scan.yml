@@ -30,7 +30,9 @@ jobs:
         run: |
           test -s LICENSE
           if grep -rnE '(/home/[a-zA-Z0-9_-]+/|/Users/[a-zA-Z0-9_-]+/)' \
-            README.md setup.sh catalog-manifest.json skills/skill-orchestrator/scripts skills/skill-orchestrator/hooks skills/skill-orchestrator/evals; then
+            README.md setup.sh setup.ps1 bin catalog-manifest.json plugin.json gemini-extension.json .mcp.json \
+            .claude-plugin .codex-plugin .cursor-plugin .antigravity-plugin \
+            skills/skill-orchestrator/scripts skills/skill-orchestrator/hooks skills/skill-orchestrator/evals; then
             echo "Hardcoded local user path detected!" >&2
             exit 1
           fi

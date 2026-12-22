@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "skill-orchestrator",
+  "version": "2.0.0",
+  "description": "Zero-bloat 4-phase AI coding orchestrator, Project Doctor, sub-2ms BM25/TF-IDF skill router, Kahn DAG scheduler, and fail-closed SHA-256 vault security layer.",
+  "license": "MIT",
+  "homepage": "https://github.com/dhirendra1729/every-skill",
+  "repository": "https://github.com/dhirendra1729/every-skill",
+  "skills": [
+    "./skills/skill-orchestrator"
+  ],
+  "mcpServers": "./.mcp.json",
+  "platforms": [
+    "claude-code",
+    "codex",
+    "cursor",
+    "antigravity",
+    "gemini-cli",
+    "opencode"
+  ]
+}
+

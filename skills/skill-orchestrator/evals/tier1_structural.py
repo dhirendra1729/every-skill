@@ -426,6 +426,210 @@ class TestTier1PolicyGateAndCheckpoint(unittest.TestCase):
             self.assertGreater(len(sarif["runs"][0]["results"]), 0)
 
 
+class TestTier1PhaseBCManifestsSandboxAndMCP(unittest.TestCase):
+    _fixture_tmp: tempfile.TemporaryDirectory[str] | None = None
+    vault_path: Path
+    reg_path: Path
+    lock_path: Path
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._fixture_tmp = tempfile.TemporaryDirectory(prefix="tier1-mcp-")
+        cls.vault_path, cls.reg_path, cls.lock_path = _build_fixture_vault(Path(cls._fixture_tmp.name))
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        if cls._fixture_tmp is not None:
+            cls._fixture_tmp.cleanup()
+
+    def _find_manifest(self) -> Path | None:
+        for cand in (
+            ORCH_ROOT.parent.parent / "catalog-manifest.json",
+            REFS_DIR / "catalog-manifest.json",
+        ):
+            if cand.is_file():
+                return cand
+        return None
+
+    def test_catalog_manifest_sha_pinning_and_profiles(self) -> None:
+        manifest_path = self._find_manifest()
+        self.assertIsNotNone(manifest_path, "catalog-manifest.json not found in repo root or references/")
+        assert manifest_path is not None
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(manifest.get("schema_version"), "2.0.0")
+        self.assertEqual(manifest.get("default_profile"), "core")
+        profiles = manifest.get("profiles", {})
+        self.assertGreaterEqual(len(profiles), 10)
+        for req_p in ("core", "web-fullstack", "cloud-devops", "ai-engineer", "data-eng", "mobile", "security", "byos"):
+            self.assertIn(req_p, profiles)
+
+        repos = manifest.get("repos", [])
+        self.assertGreaterEqual(len(repos), 100)
+        hex40 = re.compile(r"^[0-9a-f]{40}$")
+        for entry in repos:
+            sha = str(entry.get("commit", ""))
+            self.assertRegex(sha, hex40, f"Repo {entry.get('repo')} missing valid 40-hex commit SHA")
+            self.assertTrue(entry.get("profiles"), f"Repo {entry.get('repo')} missing profiles list")
+            for p in entry["profiles"]:
+                self.assertIn(p, profiles, f"Repo {entry.get('repo')} references unknown profile '{p}'")
+
+    def test_source_commit_marker_recorded_and_verified(self) -> None:
+        sha = "a" * 40
+        with tempfile.TemporaryDirectory() as td:
+            vroot = Path(td) / "vault"
+            sdir = vroot / "pinned-demo"
+            sdir.mkdir(parents=True)
+            (sdir / "SKILL.md").write_text("---\nname: pinned-demo\ndescription: Pinned skill demo\n---\nhello\n", encoding="utf-8")
+            (sdir / ".source-commit").write_text(f"{sha}\n", encoding="utf-8")
+            primary, _sec, lockfile, _w = compile_registries(vroot, skip_secondary=True)
+            self.assertEqual(primary["skills"][0]["source_commit"], sha)
+            self.assertEqual(lockfile["entries"]["pinned-demo"]["source_commit"], sha)
+            lock_p = Path(td) / "skills-lock.json"
+            atomic_write_json(lock_p, lockfile)
+            ok, errs = verify_lock(vroot, lock_p)
+            self.assertTrue(ok, f"Lock failed with .source-commit: {errs}")
+
+    def test_macos_seatbelt_profile_generation(self) -> None:
+        from sandbox_exec import build_seatbelt_profile  # noqa: E402
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td) / "demo-ws"
+            fake_home = Path(td) / "mock-home"
+            sb_rw = build_seatbelt_profile("no-net-rw", ws, home_dir=fake_home)
+            self.assertIn("(deny network*)", sb_rw)
+            self.assertIn("(deny file-write*)", sb_rw)
+            self.assertIn(str(ws.resolve()), sb_rw)
+            self.assertIn(str((fake_home / ".ssh").resolve()), sb_rw)
+
+            sb_ro = build_seatbelt_profile("ro-zero-secrets", ws, home_dir=fake_home)
+            self.assertNotIn("(deny network*)", sb_ro)
+            self.assertIn("(deny file-write*)", sb_ro)
+            self.assertNotIn(str(ws.resolve()), sb_ro)
+
+    def test_multi_harness_plugin_manifests_when_in_repo(self) -> None:
+        repo_root = ORCH_ROOT.parent.parent
+        if not (repo_root / "plugin.json").is_file():
+            return
+        expected_files = (
+            ".claude-plugin/plugin.json",
+            ".claude-plugin/marketplace.json",
+            ".codex-plugin/plugin.json",
+            ".cursor-plugin/plugin.json",
+            ".antigravity-plugin/plugin.json",
+            "plugin.json",
+            "gemini-extension.json",
+            ".mcp.json",
+            "package.json",
+        )
+        for rel in expected_files:
+            fp = repo_root / rel
+            self.assertTrue(fp.is_file(), f"Missing manifest: {rel}")
+            data = json.loads(fp.read_text(encoding="utf-8"))
+            self.assertIsInstance(data, dict)
+        self.assertTrue((repo_root / "setup.ps1").is_file())
+        self.assertTrue((repo_root / "bin" / "skill-orchestrator.mjs").is_file())
+
+    def test_mcp_server_stdio_handshake_and_all_five_tools(self) -> None:
+        manifest_path = self._find_manifest()
+        self.assertIsNotNone(manifest_path)
+        assert manifest_path is not None
+
+        with tempfile.TemporaryDirectory() as work_td:
+            (Path(work_td) / "app.py").write_text("print('hi')\n", encoding="utf-8")
+            orch_cp_dir = str(Path(work_td) / ".orchestrator")
+            requests = [
+                {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
+                {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                {"jsonrpc": "2.0", "id": 2, "method": "ping"},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/list"},
+                {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "list_profiles", "arguments": {"profile": "core"}}},
+                {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "route_skills", "arguments": {"query": "use github-seo for repo audit"}}},
+                {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "project_doctor", "arguments": {"repo": work_td, "mode": "full"}}},
+                {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "verify_vault", "arguments": {}}},
+                {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {
+                    "name": "checkpoint_state",
+                    "arguments": {"action": "init", "orch_dir": orch_cp_dir, "task_id": "mcp-test", "objective": "Verify MCP", "criteria": ["passes"]},
+                }},
+                {"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {
+                    "name": "checkpoint_state",
+                    "arguments": {"action": "status", "orch_dir": orch_cp_dir},
+                }},
+            ]
+            stdin_payload = "\n".join(json.dumps(r) for r in requests) + "\n"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "mcp_server.py"),
+                    "--registry", str(self.reg_path),
+                    "--lock", str(self.lock_path),
+                    "--vault", str(self.vault_path),
+                    "--manifest", str(manifest_path),
+                ],
+                input=stdin_payload,
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, f"mcp_server stderr: {proc.stderr}")
+            self.assertEqual(proc.stderr.strip(), "", f"Unexpected stderr output: {proc.stderr}")
+            lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
+            self.assertEqual(len(lines), 9, f"Expected 9 JSON-RPC responses (notification excluded), got {len(lines)}")
+            resps = {json.loads(ln)["id"]: json.loads(ln) for ln in lines}
+
+            # 1. initialize
+            self.assertEqual(resps[1]["result"]["serverInfo"]["name"], "skill-orchestrator")
+            # 2. ping
+            self.assertEqual(resps[2]["result"], {})
+            # 3. tools/list
+            tool_names = {t["name"] for t in resps[3]["result"]["tools"]}
+            self.assertEqual(
+                tool_names,
+                {"route_skills", "project_doctor", "verify_vault", "checkpoint_state", "list_profiles"},
+            )
+            # 4. list_profiles
+            self.assertFalse(resps[4]["result"]["isError"])
+            prof_data = json.loads(resps[4]["result"]["content"][0]["text"])
+            self.assertEqual(prof_data["default_profile"], "core")
+            self.assertGreaterEqual(prof_data["selection"]["repos_count"], 20)
+            # 5. route_skills
+            self.assertFalse(resps[5]["result"]["isError"])
+            route_data = json.loads(resps[5]["result"]["content"][0]["text"])
+            self.assertIn("github-seo", route_data["selected"])
+            # 6. project_doctor
+            self.assertFalse(resps[6]["result"]["isError"])
+            doc_data = json.loads(resps[6]["result"]["content"][0]["text"])
+            self.assertIn("python", doc_data["detected_stack"])
+            # 7. verify_vault
+            self.assertFalse(resps[7]["result"]["isError"])
+            ver_data = json.loads(resps[7]["result"]["content"][0]["text"])
+            self.assertTrue(ver_data["ok"])
+            # 8 & 9. checkpoint_state init + status
+            self.assertFalse(resps[8]["result"]["isError"])
+            self.assertFalse(resps[9]["result"]["isError"])
+            cp_data = json.loads(resps[9]["result"]["content"][0]["text"])
+            self.assertEqual(cp_data["contract"]["task_id"], "mcp-test")
+            self.assertFalse(cp_data["contract"]["criteria"][0]["passes"])
+
+            # Verify Content-Length (LSP-framed) mode with Content-Type header preceding Content-Length
+            ping_body = json.dumps({"jsonrpc": "2.0", "id": 99, "method": "ping"}).encode("utf-8")
+            framed = (
+                b"Content-Type: application/vscode-jsonrpc; charset=utf-8\r\n"
+                + f"Content-Length: {len(ping_body)}\r\n\r\n".encode("ascii")
+                + ping_body
+            )
+            proc_lsp = subprocess.run(
+                [sys.executable, str(SCRIPTS_DIR / "mcp_server.py"), "--manifest", str(manifest_path)],
+                input=framed,
+                capture_output=True,
+                timeout=10,
+                check=False,
+            )
+            self.assertEqual(proc_lsp.returncode, 0)
+            self.assertTrue(proc_lsp.stdout.startswith(b"Content-Length: "))
+            self.assertNotIn(b"-32700", proc_lsp.stdout)
+            self.assertIn(b'"id":99', proc_lsp.stdout)
+
+
 def main() -> int:
     global FIXTURE_MODE, ACTIVE_REGISTRY, ACTIVE_LOCK, ACTIVE_VAULT
     parser = argparse.ArgumentParser(description="Run Tier 1 structural, contract, DAG & policy gate CI.")

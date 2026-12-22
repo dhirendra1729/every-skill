@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   structural-and-unit-tests:
-    name: Tier 1 Structural, DAG & Policy Gate CI
+    name: Tier 1 Structural, DAG, Policy Gate & MCP CI
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -29,23 +29,53 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Validate shell & Python syntax
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate shell, Node CLI & Python syntax
         run: |
           bash -n setup.sh
+          node --check bin/skill-orchestrator.mjs
           python3 -m py_compile skills/skill-orchestrator/scripts/*.py skills/skill-orchestrator/evals/*.py
 
-      - name: Validate catalog-manifest.json and hook JSON templates
+      - name: Validate SHA-pinned catalog-manifest.json, plugin manifests & hook JSON templates
         run: |
           python3 -c '
-          import json, pathlib
+          import json, pathlib, re
           manifest = json.loads(pathlib.Path("catalog-manifest.json").read_text())
-          assert isinstance(manifest.get("repos"), list) and len(manifest["repos"]) > 0
+          repos = manifest.get("repos", [])
+          assert manifest.get("schema_version") == "2.0.0"
+          assert manifest.get("default_profile") == "core"
+          assert isinstance(repos, list) and len(repos) >= 100
+          hex40 = re.compile(r"^[0-9a-f]{40}$")
+          for r in repos:
+              assert hex40.match(str(r.get("commit", ""))), f"Unpinned repo: {r.get(\"repo\")}"
+          manifests = [
+              ".claude-plugin/plugin.json",
+              ".claude-plugin/marketplace.json",
+              ".codex-plugin/plugin.json",
+              ".cursor-plugin/plugin.json",
+              ".antigravity-plugin/plugin.json",
+              "plugin.json",
+              "gemini-extension.json",
+              ".mcp.json",
+              "package.json",
+          ]
+          for m in manifests:
+              assert isinstance(json.loads(pathlib.Path(m).read_text()), dict), m
           for p in pathlib.Path("skills/skill-orchestrator/hooks").glob("*.json"):
               json.loads(p.read_text())
-          print(f"Validated {len(manifest[\"repos\"])} manifest repos and all JSON hook templates.")
+          print(f"Validated {len(repos)} SHA-pinned manifest repos, {len(manifests)} plugin/MCP manifests, and all hook templates.")
           '
 
-      - name: Run Tier 1 structural, DAG, lockfile & policy gate tests (fixture mode)
+      - name: Smoke-test CLI wrapper (profiles & help)
+        run: |
+          node bin/skill-orchestrator.mjs --help >/dev/null
+          node bin/skill-orchestrator.mjs profiles >/dev/null
+
+      - name: Run Tier 1 structural, DAG, lockfile, policy gate & MCP server tests (fixture mode)
         run: |
           python3 skills/skill-orchestrator/evals/tier1_structural.py --fixture
 
@@ -58,4 +88,3 @@ jobs:
           python3 skills/skill-orchestrator/scripts/fingerprint_repo.py --full --repo . >/dev/null
           python3 skills/skill-orchestrator/scripts/fingerprint_repo.py --full --sarif --repo . > doctor.sarif
           python3 -c 'import json; d = json.load(open("doctor.sarif")); assert d["version"] == "2.1.0"; print("SARIF OK:", len(d["runs"][0]["results"]), "findings")'
-

@@ -52,6 +52,48 @@ PRIMARY_PACKS: frozenset[str] = frozenset({
     "emilkowalski-skills",
     "jakubkrehel-skills",
     "ui-ux-pro-max-skill",
+    # Phase B official vendor & ecosystem compact packs
+    "docker-skills",
+    "prisma-skills",
+    "neon-agent-skills",
+    "duckdb-skills",
+    "planetscale-database-skills",
+    "redis-agent-skills",
+    "mongodb-agent-skills",
+    "qdrant-skills",
+    "firebase-agent-skills",
+    "better-auth-skills",
+    "resend-skills",
+    "apollo-graphql-skills",
+    "clerk-skills",
+    "openai-curated-skills",
+    "huggingface-skills",
+    "langchain-skills",
+    "pydantic-ai-skills",
+    "expo-skills",
+    "swiftui-agent-skill",
+    "ios-simulator-skill",
+    "flutter-agent-plugins",
+    "callstack-rn-skills",
+    "sentry-skills",
+    "grafana-skills",
+    "opentelemetry-skills",
+    "posthog-skills",
+    "antfu-skills",
+    "gsap-skills",
+    "svelte-skills",
+    "angular-skills",
+    "laravel-tailwind-skills",
+    "web-quality-skills",
+    "figma-mcp-skills",
+    "nodejs-fastify-skills",
+    "dbt-agent-skills",
+    "cypress-ai-skills",
+    "mirrord-k8s-skills",
+    "pulumi-agent-skills",
+    "aws-cdk-skills",
+    "speakeasy-openapi-skills",
+    "turso-agent-skills",
 })
 
 # Mega-packs and ecosystem aggregator hubs indexed into opt-in registry-packs.json
@@ -76,6 +118,17 @@ SECONDARY_PACKS: frozenset[str] = frozenset({
     "rea",
     "ComposioHQ-awesome-claude-skills",
     "sickn33-agentic-awesome-skills",
+    # Phase B large vendor & domain packs
+    "aws-agent-toolkit",
+    "datadog-agent-skills",
+    "databricks-agent-skills",
+    "snowflake-coco-skills",
+    "ai-research-skills",
+    "context-engineering-suite",
+    "lambdatest-qa-skills",
+    "n8n-skills",
+    "airflow-agent-skills",
+    "postgres-ai-skills",
 })
 
 SKIP_DIR_NAMES: frozenset[str] = frozenset({
@@ -123,6 +176,20 @@ STACK_SIGNALS: dict[str, tuple[str, ...]] = {
     "css-ui": ("tailwind", "tailwindcss", "css", "wcag", "aria", "oklch", "design system"),
     "convex": ("convex",),
     "gamedev": ("godot", "unity", "unreal", "phaser", "three.js", "bevy", "pygame", "roblox"),
+    "docker": ("docker", "dockerfile", "compose.yaml", "docker-compose", "oci"),
+    "kubernetes": ("kubernetes", "kubectl", "helm", "mirrord", "k8s"),
+    "aws": ("aws", "amazon web services", "cdk", "lambda", "dynamodb", "s3", "iam"),
+    "prisma": ("prisma", "prisma-client"),
+    "vue": ("vue", "vuejs", "nuxt", "vite", "vitest", "pinia"),
+    "svelte": ("svelte", "sveltekit"),
+    "angular": ("angular", "ngrx"),
+    "flutter": ("flutter", "dart", "pubspec"),
+    "swift": ("swift", "swiftui", "xcode", "ios"),
+    "expo": ("expo", "react-native", "react native"),
+    "dbt": ("dbt", "duckdb", "snowflake", "databricks", "airflow"),
+    "observability": ("sentry", "grafana", "datadog", "opentelemetry", "otel", "posthog", "prometheus"),
+    "ai-sdk": ("langchain", "langgraph", "pydantic-ai", "huggingface", "qdrant", "mcp"),
+    "cypress": ("cypress",),
 }
 
 PHASE_OVERRIDES: dict[str, str] = {
@@ -440,6 +507,27 @@ def infer_risk_and_policy(skill_id: str, caps: list[str], frontmatter: dict[str,
     return risk, policy
 
 
+_HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+def read_source_commit(skill_dir: Path, vault_root: Path) -> str:
+    """Read pinned 40-char Git commit SHA from .source-commit marker if present inside vault."""
+    resolved_vault = vault_root.resolve()
+    cur = skill_dir.resolve()
+    for _ in range(4):
+        if not cur.is_relative_to(resolved_vault):
+            break
+        marker = cur / ".source-commit"
+        if marker.is_file():
+            raw = marker.read_text(encoding="utf-8", errors="ignore").strip().splitlines()
+            if raw and _HEX40_RE.match(raw[0].strip()):
+                return raw[0].strip()
+        if cur == resolved_vault:
+            break
+        cur = cur.parent
+    return "local-vault"
+
+
 def make_skill_record(
     *,
     skill_id: str,
@@ -501,7 +589,7 @@ def make_skill_record(
         "pack": pack_name,
         "path": skill_md_path.relative_to(vault_root).as_posix(),
         "dir_path": skill_dir.relative_to(vault_root).as_posix(),
-        "source_commit": "local-vault",
+        "source_commit": read_source_commit(skill_dir, vault_root),
         "tree_sha256": tree_sha256,
         "description": description[:600],
         "stack": stack,
@@ -659,7 +747,7 @@ def compile_registries(
                         "pack": entry.name,
                         "path": md_path.relative_to(vault_root).as_posix(),
                         "dir_path": sub_dir.relative_to(vault_root).as_posix(),
-                        "source_commit": "local-vault",
+                        "source_commit": read_source_commit(sub_dir, vault_root),
                         "tree_sha256": sha,
                         "description": desc,
                         "stack": stack,
@@ -808,9 +896,18 @@ def main() -> int:
 
     vault = args.vault.expanduser()
     if args.verify_lock or args.verify_skill:
+        lock_path = args.lock
+        if lock_path == DEFAULT_LOCK_OUT and not lock_path.is_file():
+            installed_lock = (
+                Path(os.environ.get("SKILL_ORCHESTRATOR_HOME", "~/.agents/skills/skill-orchestrator")).expanduser()
+                / "references"
+                / "skills-lock.json"
+            )
+            if installed_lock.is_file():
+                lock_path = installed_lock
         ok, errors = verify_lock(
             vault,
-            args.lock,
+            lock_path,
             skill_id=args.verify_skill,
             include_secondary=args.include_secondary,
         )

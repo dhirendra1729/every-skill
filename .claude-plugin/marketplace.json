@@ -1,0 +1,35 @@
+{
+  "name": "every-skill",
+  "owner": {
+    "name": "dhirendra1729",
+    "url": "https://github.com/dhirendra1729"
+  },
+  "metadata": {
+    "description": "Self-hosted Claude Code plugin marketplace for skill-orchestrator + modular SHA-pinned developer skill vault.",
+    "version": "2.0.0"
+  },
+  "plugins": [
+    {
+      "name": "skill-orchestrator",
+      "source": "./",
+      "description": "Zero-bloat 4-phase AI coding orchestrator, Project Doctor, sub-2ms BM25/TF-IDF skill router, Kahn DAG scheduler, and fail-closed SHA-256 vault security layer.",
+      "version": "2.0.0",
+      "author": {
+        "name": "dhirendra1729"
+      },
+      "homepage": "https://github.com/dhirendra1729/every-skill",
+      "repository": "https://github.com/dhirendra1729/every-skill",
+      "license": "MIT",
+      "category": "development",
+      "tags": [
+        "orchestrator",
+        "skills",
+        "security",
+        "mcp",
+        "sdlc",
+        "project-doctor"
+      ]
+    }
+  ]
+}
+

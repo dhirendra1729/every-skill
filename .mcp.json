@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "skill-orchestrator": {
+      "command": "python3",
+      "args": [
+        "skills/skill-orchestrator/scripts/mcp_server.py"
+      ],
+      "env": {
+        "DO_NOT_TRACK": "1",
+        "DISABLE_TELEMETRY": "1"
+      }
+    }
+  }
+}
+

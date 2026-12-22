@@ -1,0 +1,46 @@
+{
+  "name": "@dhirendra1729/skill-orchestrator",
+  "version": "2.0.0",
+  "description": "Zero-bloat 4-phase AI coding orchestrator, Project Doctor, sub-2ms BM25/TF-IDF skill router, SHA-pinned modular vault installer, and local stdio MCP server.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/dhirendra1729/every-skill#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dhirendra1729/every-skill.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dhirendra1729/every-skill/issues"
+  },
+  "keywords": [
+    "agent-skills",
+    "skill-orchestrator",
+    "claude-code",
+    "codex",
+    "cursor",
+    "antigravity",
+    "gemini-cli",
+    "mcp",
+    "ai-coding",
+    "security"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "skill-orchestrator": "./bin/skill-orchestrator.mjs"
+  },
+  "files": [
+    "bin/",
+    "skills/skill-orchestrator/",
+    "catalog-manifest.json",
+    "setup.sh",
+    "setup.ps1",
+    ".mcp.json",
+    "plugin.json",
+    "gemini-extension.json",
+    "README.md",
+    "LICENSE"
+  ]
+}
+

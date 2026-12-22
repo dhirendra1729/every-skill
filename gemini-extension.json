@@ -1,0 +1,19 @@
+{
+  "name": "skill-orchestrator",
+  "version": "2.0.0",
+  "description": "Zero-bloat 4-phase AI coding orchestrator, Project Doctor, sub-2ms BM25/TF-IDF skill router, and fail-closed SHA-256 vault security layer.",
+  "contextFileName": "skills/skill-orchestrator/SKILL.md",
+  "mcpServers": {
+    "skill-orchestrator": {
+      "command": "python3",
+      "args": [
+        "${extensionPath}/skills/skill-orchestrator/scripts/mcp_server.py"
+      ],
+      "env": {
+        "DO_NOT_TRACK": "1",
+        "DISABLE_TELEMETRY": "1"
+      }
+    }
+  }
+}
+

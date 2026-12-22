@@ -26,6 +26,13 @@ DEFAULT_PRIMARY = ORCH_ROOT / "references" / "registry.json"
 DEFAULT_SECONDARY = ORCH_ROOT / "references" / "registry-packs.json"
 DEFAULT_CONFLICT_MATRIX = ORCH_ROOT / "references" / "conflict-matrix.md"
 
+
+def _resolve_ref(default_path: Path, filename: str) -> Path:
+    if default_path.is_file():
+        return default_path
+    installed = Path(os.environ.get("SKILL_ORCHESTRATOR_HOME", "~/.agents/skills/skill-orchestrator")).expanduser() / "references" / filename
+    return installed if installed.is_file() else default_path
+
 EXCLUSIVE_RUNTIME_STACKS: frozenset[str] = frozenset({
     "dotnet", "kotlin", "golang", "rust", "c-cpp", "web3", "gamedev", "clickhouse", "convex",
 })
@@ -569,9 +576,11 @@ def main() -> int:
     args = parser.parse_args()
 
     t0 = time.perf_counter()
-    registry = json.loads(args.registry.read_text(encoding="utf-8"))
-    if args.include_packs and args.packs_registry.is_file():
-        packs_reg = json.loads(args.packs_registry.read_text(encoding="utf-8"))
+    reg_path = _resolve_ref(args.registry, "registry.json") if args.registry == DEFAULT_PRIMARY else args.registry
+    packs_path = _resolve_ref(args.packs_registry, "registry-packs.json") if args.packs_registry == DEFAULT_SECONDARY else args.packs_registry
+    registry = json.loads(reg_path.read_text(encoding="utf-8"))
+    if args.include_packs and packs_path.is_file():
+        packs_reg = json.loads(packs_path.read_text(encoding="utf-8"))
         combined_skills = registry["skills"] + packs_reg.get("skills", [])
         df = collections.Counter(registry["corpus_stats"]["df"])
         df.update(packs_reg.get("corpus_stats", {}).get("df", {}))
