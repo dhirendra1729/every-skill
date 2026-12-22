@@ -53,7 +53,7 @@ NON_EXEC_TEXT_CMDS: frozenset[str] = frozenset({"echo", "printf", "grep", "egrep
 # High-impact operations requiring explicit confirmation (`ask`)
 ASK_CMD_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bgit\s+push\b"), "High-impact operation detected (`git push`). Confirm branch, diff, and target remote."),
-    (re.compile(r"\b(prisma\s+migrate\s+deploy|alembic\s+upgrade|supabase\s+db\s+push|drizzle-kit\s+push|flyway\s+migrate)\b"), "High-impact database migration detected. Confirm exact SQL diff and rollback runbook."),
+    (re.compile(r"\b(prisma\s+migrate\s+deploy|alembic(?:\s+-\S+(?:\s+\S+)?)*\s+upgrade|supabase\s+db\s+push|drizzle-kit\s+push|flyway\s+migrate)\b"), "High-impact database migration detected. Confirm exact SQL diff and rollback runbook."),
     (re.compile(r"\bterraform\s+(apply|destroy)\b"), "High-impact Terraform state mutation detected. Confirm plan output first."),
     (re.compile(r"\b(npm\s+publish|twine\s+upload|cargo\s+publish|docker\s+push)\b"), "External package/image publish detected. Confirm release version and artifacts."),
 )
@@ -71,6 +71,56 @@ SENSITIVE_PATH_PATTERNS: tuple[re.Pattern[str], ...] = (
 SENSITIVE_WRITE_PREFIXES: tuple[str, ...] = (
     "/etc/", "/usr/", "/bin/", "/sbin/", "/boot/",
 )
+
+
+def _split_unquoted_pipes(seg: str) -> list[str]:
+    """Split a shell segment on unquoted single `|` pipes (preserving quoted strings and regex alternation)."""
+    parts: list[str] = []
+    buf: list[str] = []
+    in_single = False
+    in_double = False
+    escaped = False
+    i = 0
+    n = len(seg)
+    while i < n:
+        ch = seg[i]
+        if escaped:
+            buf.append(ch)
+            escaped = False
+            i += 1
+            continue
+        if ch == "\\" and not in_single:
+            buf.append(ch)
+            escaped = True
+            i += 1
+            continue
+        if ch == "'" and not in_double:
+            in_single = not in_single
+            buf.append(ch)
+            i += 1
+            continue
+        if ch == '"' and not in_single:
+            in_double = not in_double
+            buf.append(ch)
+            i += 1
+            continue
+        if ch == "|" and not in_single and not in_double:
+            if i + 1 < n and seg[i + 1] == "|":
+                buf.append("||")
+                i += 2
+                continue
+            part = "".join(buf).strip()
+            if part:
+                parts.append(part)
+            buf.clear()
+            i += 1
+            continue
+        buf.append(ch)
+        i += 1
+    tail = "".join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return parts
 
 
 def split_chained_commands(cmd: str) -> list[str]:
@@ -139,9 +189,9 @@ def split_chained_commands(cmd: str) -> list[str]:
     all_parts: list[str] = []
     for seg in segments + subshells:
         all_parts.append(seg)
-        if "|" in seg:
-            for part in seg.split("|"):
-                p = part.strip()
+        pipe_parts = _split_unquoted_pipes(seg)
+        if len(pipe_parts) > 1:
+            for p in pipe_parts:
                 if p and p != seg:
                     all_parts.append(p)
     return all_parts
@@ -304,16 +354,23 @@ def evaluate_policy(
     ):
         sub_cmds = split_chained_commands(cmd_str)
         for seg in sub_cmds:
-            for pat, reason in DENY_CMD_PATTERNS:
-                if pat.search(seg):
-                    return ("deny", f"{reason}: `{seg[:120]}`")
-
-            # Parse tokens via shlex so quoted commit messages / grep patterns do not false-positive
+            # Parse tokens via shlex so quoted commit messages / echo / grep patterns do not false-positive
             try:
                 argv = shlex.split(seg)
             except ValueError:
                 argv = seg.split()
             exe = os.path.basename(argv[0]).lower() if argv else ""
+            has_unquoted_pipe = len(_split_unquoted_pipes(seg)) > 1
+            is_safe_text_cmd = (
+                exe in NON_EXEC_TEXT_CMDS
+                and not has_unquoted_pipe
+                and "<(" not in seg
+            )
+
+            if not is_safe_text_cmd:
+                for pat, reason in DENY_CMD_PATTERNS:
+                    if pat.search(seg):
+                        return ("deny", f"{reason}: `{seg[:120]}`")
 
             # Strip git commit message text (-m/--message) before scanning for SQL DDL or secret literals
             sanitized_args: list[str] = []

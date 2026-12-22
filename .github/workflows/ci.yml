@@ -38,20 +38,13 @@ jobs:
         run: |
           bash -n setup.sh
           node --check bin/skill-orchestrator.mjs
-          python3 -m py_compile skills/skill-orchestrator/scripts/*.py skills/skill-orchestrator/evals/*.py
+          python3 -m py_compile skills/skill-orchestrator/scripts/*.py skills/skill-orchestrator/evals/*.py benchmarks/*.py
 
       - name: Validate SHA-pinned catalog-manifest.json, plugin manifests & hook JSON templates
         run: |
+          python3 skills/skill-orchestrator/scripts/refresh_pins.py --manifest catalog-manifest.json --check
           python3 -c '
-          import json, pathlib, re
-          manifest = json.loads(pathlib.Path("catalog-manifest.json").read_text())
-          repos = manifest.get("repos", [])
-          assert manifest.get("schema_version") == "2.0.0"
-          assert manifest.get("default_profile") == "core"
-          assert isinstance(repos, list) and len(repos) >= 100
-          hex40 = re.compile(r"^[0-9a-f]{40}$")
-          for r in repos:
-              assert hex40.match(str(r.get("commit", ""))), f"Unpinned repo: {r.get(\"repo\")}"
+          import json, pathlib
           manifests = [
               ".claude-plugin/plugin.json",
               ".claude-plugin/marketplace.json",
@@ -62,13 +55,19 @@ jobs:
               "gemini-extension.json",
               ".mcp.json",
               "package.json",
+              "docs/catalog-data.json",
           ]
           for m in manifests:
               assert isinstance(json.loads(pathlib.Path(m).read_text()), dict), m
           for p in pathlib.Path("skills/skill-orchestrator/hooks").glob("*.json"):
               json.loads(p.read_text())
-          print(f"Validated {len(repos)} SHA-pinned manifest repos, {len(manifests)} plugin/MCP manifests, and all hook templates.")
+          print(f"Validated {len(manifests)} plugin/MCP/catalog JSON manifests and all hook templates.")
           '
+
+      - name: Run 1,162-command security policy gate replay & fixture token/routing benchmarks
+        run: |
+          python3 benchmarks/guard_replay.py
+          python3 benchmarks/token_and_routing_bench.py --fixture
 
       - name: Smoke-test CLI wrapper (profiles & help)
         run: |

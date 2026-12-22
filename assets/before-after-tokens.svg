@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="before-after-tokens-title before-after-tokens-desc">
+  <title id="before-after-tokens-title">Before vs After token overhead and architecture comparison</title>
+  <desc id="before-after-tokens-desc">Side-by-side comparison of an unisolated skills folder costing 10,000 to 14,000+ upfront tokens against the skill-orchestrator unlinked vault costing ~120 tokens (-98.8%), with proportional bar ratio.</desc>
+  <defs>
+    <style>
+      .sans {
+        font-family: 'Inter', 'Adwaita Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Liberation Sans', sans-serif;
+      }
+      .mono {
+        font-family: 'JetBrains Mono', 'JetBrainsMono Nerd Font', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+    </style>
+    <linearGradient id="bat-after-bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3fb950" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+    <linearGradient id="bat-before-bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#da3633" />
+      <stop offset="100%" stop-color="#f85149" />
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas Container -->
+  <rect x="4" y="4" width="952" height="392" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.25" />
+
+  <!-- Header Row -->
+  <text x="28" y="32" class="mono" font-size="10.5" font-weight="600" letter-spacing="1.2" fill="#8b949e">EMPIRICAL ARCHITECTURE &amp; CONTEXT BUDGET COMPARISON</text>
+  <text x="28" y="56" class="sans" font-size="19" font-weight="700" fill="#f0f6fc">Unisolated Skills Folder vs. skill-orchestrator Vault</text>
+
+  <!-- Savings Pill -->
+  <rect x="720" y="24" width="212" height="32" rx="6" fill="#0f2e1f" stroke="#238636" stroke-width="1" />
+  <text x="826" y="44" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#3fb950">-98.8% UPFRONT TOKENS</text>
+
+  <!-- Center Transition Connector (drawn before cards) -->
+  <line x1="452" y1="172" x2="508" y2="172" stroke="#30363d" stroke-width="1.5" />
+  <rect x="464" y="156" width="32" height="32" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1" />
+  <path d="M 475 172 L 485 172 M 481 167 L 486 172 L 481 177" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- LEFT CARD: BEFORE (x=28, y=72, w=424, h=196) -->
+  <rect x="28" y="72" width="424" height="196" rx="8" fill="#161b22" stroke="#492328" stroke-width="1.25" />
+  <rect x="28" y="72" width="424" height="3" rx="1.5" fill="#f85149" />
+
+  <rect x="44" y="88" width="60" height="20" rx="4" fill="#311418" />
+  <text x="74" y="102" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ff7b72">BEFORE</text>
+  <text x="114" y="103" class="sans" font-size="15" font-weight="700" fill="#f0f6fc">Unisolated Skills Folder</text>
+  <line x1="44" y1="118" x2="436" y2="118" stroke="#21262d" stroke-width="1" />
+
+  <!-- Before Bullet 1 -->
+  <circle cx="54" cy="138" r="8" fill="#311418" />
+  <path d="M 51 135 L 57 141 M 57 135 L 51 141" stroke="#ff7b72" stroke-width="1.6" stroke-linecap="round" />
+  <text x="72" y="137" class="sans" font-size="13" font-weight="600" fill="#e6edf3">100+ linked SKILL.md files</text>
+  <text x="72" y="151" class="mono" font-size="10.5" fill="#8b949e">all indexed into system prompt on every session</text>
+
+  <!-- Before Bullet 2 -->
+  <circle cx="54" cy="174" r="8" fill="#311418" />
+  <path d="M 51 171 L 57 177 M 57 171 L 51 177" stroke="#ff7b72" stroke-width="1.6" stroke-linecap="round" />
+  <text x="72" y="173" class="sans" font-size="13" font-weight="600" fill="#ff7b72">~10,000–14,000+ upfront tokens</text>
+  <text x="72" y="187" class="mono" font-size="10.5" fill="#8b949e">permanent context tax before the first prompt</text>
+
+  <!-- Before Bullet 3 -->
+  <circle cx="54" cy="210" r="8" fill="#311418" />
+  <path d="M 51 207 L 57 213 M 57 207 L 51 213" stroke="#ff7b72" stroke-width="1.6" stroke-linecap="round" />
+  <text x="72" y="209" class="sans" font-size="13" font-weight="600" fill="#e6edf3">Silent 1% listing-cap eviction</text>
+  <text x="72" y="223" class="mono" font-size="10.5" fill="#8b949e">host harnesses truncate excess skill metadata</text>
+
+  <!-- Before Bullet 4 -->
+  <circle cx="54" cy="246" r="8" fill="#311418" />
+  <path d="M 51 243 L 57 249 M 57 243 L 51 249" stroke="#ff7b72" stroke-width="1.6" stroke-linecap="round" />
+  <text x="72" y="245" class="sans" font-size="13" font-weight="600" fill="#e6edf3">Conflicting skill routers &amp; unpinned clones</text>
+  <text x="72" y="259" class="mono" font-size="10.5" fill="#8b949e">mutable upstream branches, no integrity lockfile</text>
+
+  <!-- RIGHT CARD: AFTER (x=508, y=72, w=424, h=196) -->
+  <rect x="508" y="72" width="424" height="196" rx="8" fill="#161b22" stroke="#1f4d3b" stroke-width="1.25" />
+  <rect x="508" y="72" width="424" height="3" rx="1.5" fill="url(#bat-after-bar)" />
+
+  <rect x="524" y="88" width="56" height="20" rx="4" fill="#0f2e1f" />
+  <text x="552" y="102" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#3fb950">AFTER</text>
+  <text x="590" y="103" class="sans" font-size="15" font-weight="700" fill="#f0f6fc">skill-orchestrator Vault</text>
+  <line x1="524" y1="118" x2="916" y2="118" stroke="#21262d" stroke-width="1" />
+
+  <!-- After Bullet 1 -->
+  <circle cx="534" cy="138" r="8" fill="#0f2e1f" />
+  <path d="M 530 138 L 533 141 L 538 135" fill="none" stroke="#3fb950" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="552" y="137" class="sans" font-size="13" font-weight="600" fill="#3fb950">1 exposed SKILL.md (~120 tokens, -98.8%)</text>
+  <text x="552" y="151" class="mono" font-size="10.5" fill="#8b949e">242 extracts isolated in ~/.agents/skill-vault/</text>
+
+  <!-- After Bullet 2 -->
+  <circle cx="534" cy="174" r="8" fill="#0d263a" />
+  <path d="M 530 174 L 533 177 L 538 171" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="552" y="173" class="sans" font-size="13" font-weight="600" fill="#e6edf3">Sub-ms BM25+TF-IDF + Kahn DAG (0.41 ms)</text>
+  <text x="552" y="187" class="mono" font-size="10.5" fill="#8b949e">97.6% Rank-1 routing · 5 stdlib MCP tools</text>
+
+  <!-- After Bullet 3 -->
+  <circle cx="534" cy="210" r="8" fill="#0f2e1f" />
+  <path d="M 530 210 L 533 213 L 538 207" fill="none" stroke="#3fb950" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="552" y="209" class="sans" font-size="13" font-weight="600" fill="#e6edf3">100% 40-char SHA-pinned + SHA-256 lockfile</text>
+  <text x="552" y="223" class="mono" font-size="10.5" fill="#8b949e">123 repos pinned · 6,513 skills SHA-256 locked</text>
+
+  <!-- After Bullet 4 -->
+  <circle cx="534" cy="246" r="8" fill="#0d263a" />
+  <path d="M 530 246 L 533 249 L 538 243" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="552" y="245" class="sans" font-size="13" font-weight="600" fill="#e6edf3">Fail-closed hooks + Linux bwrap / macOS Seatbelt</text>
+  <text x="552" y="259" class="mono" font-size="10.5" fill="#8b949e">PreToolUse boundary enforced outside the LLM</text>
+
+  <!-- BOTTOM PANEL: VISUAL TOKEN BAR RATIO (x=28, y=284, w=904, h=96) -->
+  <rect x="28" y="284" width="904" height="96" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1" />
+
+  <text x="44" y="306" class="mono" font-size="10.5" font-weight="600" letter-spacing="1" fill="#8b949e">UPFRONT SYSTEM-PROMPT TOKEN FOOTPRINT (PROPORTIONAL SCALE · 0 TO 14,000 TOKENS)</text>
+  <text x="916" y="306" text-anchor="end" class="mono" font-size="11" font-weight="600" fill="#38bdf8">~83×–116× smaller upfront load</text>
+
+  <!-- Bar Row 1: Unisolated -->
+  <text x="44" y="335" class="sans" font-size="12.5" font-weight="600" fill="#c9d1d9">Unisolated (100+ skills)</text>
+  <rect x="220" y="320" width="528" height="20" rx="4" fill="#21262d" />
+  <!-- 10,000..14,000+ bar -->
+  <rect x="220" y="320" width="528" height="20" rx="4" fill="url(#bat-before-bar)" />
+  <!-- Subtle tick at 10,000 tokens (10000/14000 * 528 = 377px -> x=597) -->
+  <line x1="597" y1="320" x2="597" y2="340" stroke="#0d1117" stroke-width="1.5" stroke-dasharray="3,2" />
+  <text x="589" y="334" text-anchor="end" class="mono" font-size="10" font-weight="600" fill="#ffffff" opacity="0.9">10,000</text>
+  <text x="738" y="334" text-anchor="end" class="mono" font-size="10" font-weight="600" fill="#ffffff" opacity="0.9">14,000+</text>
+  <text x="760" y="335" class="mono" font-size="12" font-weight="700" fill="#ff7b72">~10,000–14,000+ tok</text>
+
+  <!-- Bar Row 2: skill-orchestrator -->
+  <text x="44" y="365" class="sans" font-size="12.5" font-weight="700" fill="#f0f6fc">skill-orchestrator</text>
+  <rect x="220" y="350" width="528" height="20" rx="4" fill="#21262d" />
+  <!-- Proportional sliver: 120 / 14000 * 528 = 4.5px -> crisp 6px bar -->
+  <rect x="220" y="350" width="6" height="20" rx="2" fill="url(#bat-after-bar)" />
+  <!-- Callout connector & pill -->
+  <line x1="230" y1="360" x2="252" y2="360" stroke="#3fb950" stroke-width="1.5" />
+  <rect x="252" y="351" width="248" height="18" rx="3" fill="#0f2e1f" stroke="#238636" stroke-width="1" />
+  <text x="376" y="364" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#3fb950">~120 tokens (1.2% of 10k baseline)</text>
+  <text x="760" y="365" class="mono" font-size="12" font-weight="700" fill="#3fb950">~120 tok (-98.8%)</text>
+</svg>

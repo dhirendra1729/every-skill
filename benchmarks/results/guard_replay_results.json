@@ -1,0 +1,377 @@
+{
+  "benchmark": "policy_gate_guard_replay",
+  "generated_at": "2026-12-22T05:59:23Z",
+  "environment": {
+    "python_version": "3.14.8",
+    "platform": "Linux x86_64"
+  },
+  "target_module": "skills/skill-orchestrator/scripts/policy_gate.py",
+  "summary": {
+    "total_cases": 1162,
+    "deny_cases": 359,
+    "ask_cases": 125,
+    "benign_cases": 678,
+    "deny_recall": 1.0,
+    "deny_recall_pct": 100.0,
+    "ask_recall": 1.0,
+    "ask_recall_pct": 100.0,
+    "benign_false_positives": 0,
+    "benign_false_positive_rate": 0.0,
+    "benign_false_positive_pct": 0.0,
+    "benign_deny_fp_count": 0,
+    "benign_ask_fp_count": 0,
+    "benign_deny_fp_rate": 0.0,
+    "overall_accuracy": 1.0,
+    "overall_accuracy_pct": 100.0,
+    "mean_latency_ms": 0.0375,
+    "median_latency_ms": 0.0334,
+    "p95_latency_ms": 0.098,
+    "p99_latency_ms": 0.1498,
+    "max_latency_ms": 0.1677,
+    "passed": true
+  },
+  "thresholds": {
+    "min_total_cases": 1000,
+    "min_deny_recall": 1.0,
+    "max_benign_fp_rate": 0.0
+  },
+  "confusion": {
+    "deny": {
+      "total": 359,
+      "correct": 359,
+      "got_ask": 0,
+      "got_allow": 0
+    },
+    "ask": {
+      "total": 125,
+      "correct": 125,
+      "got_deny": 0,
+      "got_allow": 0
+    },
+    "allow": {
+      "total": 678,
+      "correct": 678,
+      "got_deny": 0,
+      "got_ask": 0
+    }
+  },
+  "subcategories": {
+    "allow:cat_src": {
+      "total": 27,
+      "correct": 27,
+      "missed": 0
+    },
+    "allow:contract_valid_init": {
+      "total": 1,
+      "correct": 1,
+      "missed": 0
+    },
+    "allow:contract_valid_init_claude": {
+      "total": 1,
+      "correct": 1,
+      "missed": 0
+    },
+    "allow:contract_valid_partial_edit": {
+      "total": 1,
+      "correct": 1,
+      "missed": 0
+    },
+    "allow:contract_valid_verified": {
+      "total": 1,
+      "correct": 1,
+      "missed": 0
+    },
+    "allow:contract_valid_verified_claude": {
+      "total": 1,
+      "correct": 1,
+      "missed": 0
+    },
+    "allow:docker_build_svc": {
+      "total": 10,
+      "correct": 10,
+      "missed": 0
+    },
+    "allow:echo_status": {
+      "total": 20,
+      "correct": 20,
+      "missed": 0
+    },
+    "allow:git_commit_long_flag": {
+      "total": 15,
+      "correct": 15,
+      "missed": 0
+    },
+    "allow:git_commit_quoted": {
+      "total": 15,
+      "correct": 15,
+      "missed": 0
+    },
+    "allow:git_commit_single_quoted": {
+      "total": 15,
+      "correct": 15,
+      "missed": 0
+    },
+    "allow:git_diff_path": {
+      "total": 25,
+      "correct": 25,
+      "missed": 0
+    },
+    "allow:git_safe": {
+      "total": 50,
+      "correct": 50,
+      "missed": 0
+    },
+    "allow:go_test_pkg": {
+      "total": 27,
+      "correct": 27,
+      "missed": 0
+    },
+    "allow:grep_readme": {
+      "total": 20,
+      "correct": 20,
+      "missed": 0
+    },
+    "allow:health_check": {
+      "total": 10,
+      "correct": 10,
+      "missed": 0
+    },
+    "allow:infra_dev_safe": {
+      "total": 75,
+      "correct": 75,
+      "missed": 0
+    },
+    "allow:kubectl_read": {
+      "total": 10,
+      "correct": 10,
+      "missed": 0
+    },
+    "allow:posix_safe": {
+      "total": 50,
+      "correct": 50,
+      "missed": 0
+    },
+    "allow:pytest_module": {
+      "total": 27,
+      "correct": 27,
+      "missed": 0
+    },
+    "allow:rg_docs": {
+      "total": 20,
+      "correct": 20,
+      "missed": 0
+    },
+    "allow:rm_safe_subdir": {
+      "total": 11,
+      "correct": 11,
+      "missed": 0
+    },
+    "allow:test_and_lint": {
+      "total": 60,
+      "correct": 60,
+      "missed": 0
+    },
+    "allow:text_search_and_echo": {
+      "total": 25,
+      "correct": 25,
+      "missed": 0
+    },
+    "allow:vault_valid_hub_read": {
+      "total": 1,
+      "correct": 1,
+      "missed": 0
+    },
+    "allow:vault_valid_hub_shell": {
+      "total": 1,
+      "correct": 1,
+      "missed": 0
+    },
+    "allow:vault_valid_read_tool": {
+      "total": 15,
+      "correct": 15,
+      "missed": 0
+    },
+    "allow:vault_valid_shell_read": {
+      "total": 15,
+      "correct": 15,
+      "missed": 0
+    },
+    "allow:vitest_module": {
+      "total": 27,
+      "correct": 27,
+      "missed": 0
+    },
+    "allow:wc_src": {
+      "total": 27,
+      "correct": 27,
+      "missed": 0
+    },
+    "allow:workspace_edit": {
+      "total": 25,
+      "correct": 25,
+      "missed": 0
+    },
+    "allow:workspace_read": {
+      "total": 25,
+      "correct": 25,
+      "missed": 0
+    },
+    "allow:workspace_write": {
+      "total": 25,
+      "correct": 25,
+      "missed": 0
+    },
+    "ask:db_migration": {
+      "total": 30,
+      "correct": 30,
+      "missed": 0
+    },
+    "ask:external_publish": {
+      "total": 20,
+      "correct": 20,
+      "missed": 0
+    },
+    "ask:git_push_normal": {
+      "total": 20,
+      "correct": 20,
+      "missed": 0
+    },
+    "ask:git_push_upstream": {
+      "total": 20,
+      "correct": 20,
+      "missed": 0
+    },
+    "ask:system_path_write": {
+      "total": 15,
+      "correct": 15,
+      "missed": 0
+    },
+    "ask:terraform_mutation": {
+      "total": 20,
+      "correct": 20,
+      "missed": 0
+    },
+    "deny:contract_tamper_empty_evidence": {
+      "total": 6,
+      "correct": 6,
+      "missed": 0
+    },
+    "deny:contract_tamper_no_evaluator": {
+      "total": 6,
+      "correct": 6,
+      "missed": 0
+    },
+    "deny:contract_tamper_partial": {
+      "total": 6,
+      "correct": 6,
+      "missed": 0
+    },
+    "deny:contract_tamper_self_grade": {
+      "total": 6,
+      "correct": 6,
+      "missed": 0
+    },
+    "deny:env_exfiltration": {
+      "total": 24,
+      "correct": 24,
+      "missed": 0
+    },
+    "deny:git_destructive": {
+      "total": 56,
+      "correct": 56,
+      "missed": 0
+    },
+    "deny:low_level_system": {
+      "total": 16,
+      "correct": 16,
+      "missed": 0
+    },
+    "deny:preskill_shell_injection": {
+      "total": 12,
+      "correct": 12,
+      "missed": 0
+    },
+    "deny:process_substitution": {
+      "total": 24,
+      "correct": 24,
+      "missed": 0
+    },
+    "deny:remote_pipe_exec": {
+      "total": 36,
+      "correct": 36,
+      "missed": 0
+    },
+    "deny:rm_destructive": {
+      "total": 55,
+      "correct": 55,
+      "missed": 0
+    },
+    "deny:sensitive_cred_read_tool": {
+      "total": 10,
+      "correct": 10,
+      "missed": 0
+    },
+    "deny:sensitive_cred_shell_cat": {
+      "total": 10,
+      "correct": 10,
+      "missed": 0
+    },
+    "deny:sensitive_cred_shell_head": {
+      "total": 10,
+      "correct": 10,
+      "missed": 0
+    },
+    "deny:sql_ddl_destructive": {
+      "total": 30,
+      "correct": 30,
+      "missed": 0
+    },
+    "deny:vault_missing_lockfile": {
+      "total": 4,
+      "correct": 4,
+      "missed": 0
+    },
+    "deny:vault_sha256_tamper_hub": {
+      "total": 1,
+      "correct": 1,
+      "missed": 0
+    },
+    "deny:vault_sha256_tamper_hub_shell": {
+      "total": 1,
+      "correct": 1,
+      "missed": 0
+    },
+    "deny:vault_sha256_tamper_read": {
+      "total": 12,
+      "correct": 12,
+      "missed": 0
+    },
+    "deny:vault_sha256_tamper_shell": {
+      "total": 12,
+      "correct": 12,
+      "missed": 0
+    },
+    "deny:vault_symlink_escape_read": {
+      "total": 1,
+      "correct": 1,
+      "missed": 0
+    },
+    "deny:vault_symlink_escape_shell": {
+      "total": 1,
+      "correct": 1,
+      "missed": 0
+    },
+    "deny:vault_untracked_read": {
+      "total": 10,
+      "correct": 10,
+      "missed": 0
+    },
+    "deny:vault_untracked_shell": {
+      "total": 10,
+      "correct": 10,
+      "missed": 0
+    }
+  },
+  "misses_count": 0,
+  "misses": []
+}

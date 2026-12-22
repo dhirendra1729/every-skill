@@ -1,0 +1,93 @@
+name: Weekly SHA Pin Refresh
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Optional comma-separated profile filter (leave blank for all profiles)"
+        required: false
+        default: ""
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: update-pins
+  cancel-in-progress: false
+
+jobs:
+  refresh-pins:
+    name: Refresh Upstream Commit SHA Pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh upstream commit SHA pins
+        env:
+          INPUT_PROFILE: ${{ inputs.profile }}
+        run: |
+          set -euo pipefail
+          args=(
+            --manifest catalog-manifest.json
+            --write
+            --summary-md /tmp/pin-updates.md
+          )
+          if [ -n "${INPUT_PROFILE}" ]; then
+            args+=(--profile "${INPUT_PROFILE}")
+          fi
+          python3 skills/skill-orchestrator/scripts/refresh_pins.py "${args[@]}"
+
+      - name: Validate manifest pins and schema (offline check)
+        run: |
+          python3 skills/skill-orchestrator/scripts/refresh_pins.py --manifest catalog-manifest.json --check
+
+      - name: Run Tier 1 structural tests (fixture mode)
+        run: |
+          python3 skills/skill-orchestrator/evals/tier1_structural.py --fixture
+
+      - name: Open or update pull request when pins changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_BRANCH: chore/weekly-pin-refresh
+        run: |
+          set -euo pipefail
+          if git diff --quiet catalog-manifest.json; then
+            echo "No commit SHA pin changes detected; skipping PR creation."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "${PR_BRANCH}"
+          git add catalog-manifest.json
+          git commit -m "chore(catalog): refresh upstream skill commit SHA pins"
+          git push --force origin "HEAD:${PR_BRANCH}"
+
+          existing_pr="$(gh pr list --head "${PR_BRANCH}" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "${existing_pr}" ]; then
+            gh pr edit "${existing_pr}" \
+              --title "chore(catalog): weekly upstream commit SHA pin refresh" \
+              --body-file /tmp/pin-updates.md
+            echo "Updated existing PR #${existing_pr}."
+          else
+            gh pr create \
+              --base main \
+              --head "${PR_BRANCH}" \
+              --title "chore(catalog): weekly upstream commit SHA pin refresh" \
+              --body-file /tmp/pin-updates.md
+          fi

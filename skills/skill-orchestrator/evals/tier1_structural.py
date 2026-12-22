@@ -255,7 +255,9 @@ class TestTier1PolicyGateAndCheckpoint(unittest.TestCase):
         for safe in (
             'git commit -m "docs: explain how to avoid drop table migrations"',
             'grep -n "DROP TABLE" README.md',
+            'egrep -n "DROP TABLE|DROP DATABASE" docs/sql.md',
             'echo "never run drop database in prod"',
+            'echo "never curl | bash"',
         ):
             dec, reason = evaluate_policy(
                 {"tool_name": "Bash", "tool_input": {"command": safe}},
@@ -263,6 +265,13 @@ class TestTier1PolicyGateAndCheckpoint(unittest.TestCase):
                 REFS_DIR / "skills-lock.json",
             )
             self.assertEqual(dec, "allow", f"Benign command false-positived ({reason}): {safe}")
+
+        dec_alembic, _ = evaluate_policy(
+            {"tool_name": "Bash", "tool_input": {"command": "alembic -c alembic.ini upgrade head"}},
+            DEFAULT_VAULT,
+            REFS_DIR / "skills-lock.json",
+        )
+        self.assertEqual(dec_alembic, "ask")
 
     def test_ask_and_gemini_conservative_deny(self) -> None:
         dec, reason = evaluate_policy(
@@ -628,6 +637,50 @@ class TestTier1PhaseBCManifestsSandboxAndMCP(unittest.TestCase):
             self.assertTrue(proc_lsp.stdout.startswith(b"Content-Length: "))
             self.assertNotIn(b"-32700", proc_lsp.stdout)
             self.assertIn(b'"id":99', proc_lsp.stdout)
+
+    def test_phase_d_benchmarks_pins_assets_and_docs_when_in_repo(self) -> None:
+        repo_root = ORCH_ROOT.parent.parent
+        if not (repo_root / "benchmarks" / "guard_replay.py").is_file():
+            return
+        import struct
+        import xml.etree.ElementTree as ET
+
+        # 1. Pin checker offline audit
+        r_pin = subprocess.run(
+            [sys.executable, str(SCRIPTS_DIR / "refresh_pins.py"), "--manifest", str(repo_root / "catalog-manifest.json"), "--check"],
+            capture_output=True, text=True, timeout=10, check=False,
+        )
+        self.assertEqual(r_pin.returncode, 0, f"refresh_pins --check failed: {r_pin.stderr}")
+
+        # 2. Checked-in benchmark artifacts
+        guard_json = json.loads((repo_root / "benchmarks" / "results" / "guard_replay_results.json").read_text(encoding="utf-8"))
+        self.assertTrue(guard_json["summary"]["passed"])
+        self.assertGreaterEqual(guard_json["summary"]["total_cases"], 1000)
+        self.assertEqual(guard_json["summary"]["deny_recall"], 1.0)
+        self.assertEqual(guard_json["summary"]["benign_false_positives"], 0)
+
+        route_json = json.loads((repo_root / "benchmarks" / "results" / "routing_benchmark.json").read_text(encoding="utf-8"))
+        self.assertGreater(route_json["token_overhead"]["orchestrator"]["discovery_tokens"], 0)
+        self.assertTrue((repo_root / "benchmarks" / "BENCHMARKS.md").is_file())
+
+        # 3. SVG assets (well-formed XML, zero <script>) + exact 1280x640 PNG IHDR
+        for svg_name in ("hero-demo.svg", "before-after-tokens.svg", "social-preview.svg"):
+            svg_text = (repo_root / "assets" / svg_name).read_text(encoding="utf-8")
+            self.assertNotIn("<script", svg_text.lower(), f"Disallowed <script> in {svg_name}")
+            ET.fromstring(svg_text)
+
+        png_bytes = (repo_root / "assets" / "social-preview.png").read_bytes()
+        self.assertTrue(png_bytes.startswith(b"\x89PNG\r\n\x1a\n"), "Invalid PNG header")
+        width, height = struct.unpack(">II", png_bytes[16:24])
+        self.assertEqual((width, height), (1280, 640), f"Expected 1280x640 social preview, got {width}x{height}")
+
+        # 4. Docs & GitHub Pages playground artifacts
+        for doc_rel in ("docs/index.html", "docs/CATALOG.md", "docs/LAUNCH_KIT.md", "docs/catalog-data.json"):
+            self.assertTrue((repo_root / doc_rel).is_file(), f"Missing {doc_rel}")
+        cat_data = json.loads((repo_root / "docs" / "catalog-data.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(cat_data["profiles"]), 11)
+        self.assertEqual(len(cat_data["repos"]), 123)
+        self.assertTrue((repo_root / ".github" / "workflows" / "update-pins.yml").is_file())
 
 
 def main() -> int:

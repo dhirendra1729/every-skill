@@ -1,0 +1,180 @@
+{
+  "benchmark": "token_overhead_and_tier2_routing",
+  "mode": "live",
+  "generated_at": "2026-12-22T05:58:01Z",
+  "environment": {
+    "python_version": "3.14.8",
+    "platform": "Linux x86_64"
+  },
+  "sources": {
+    "orchestrator_skill_md": "skills/skill-orchestrator/SKILL.md",
+    "registry": "~/.agents/skills/skill-orchestrator/references/registry.json",
+    "routing_cases": "skills/skill-orchestrator/evals/routing_cases.json",
+    "conflict_matrix": "skills/skill-orchestrator/references/conflict-matrix.md"
+  },
+  "token_overhead": {
+    "formula": "ceil(chars / 4)",
+    "orchestrator": {
+      "skill_md_path": "skills/skill-orchestrator/SKILL.md",
+      "name": "skill-orchestrator",
+      "name_plus_description_chars": 496,
+      "discovery_tokens": 124,
+      "frontmatter_block_chars": 535,
+      "frontmatter_block_tokens": 134,
+      "full_skill_md_chars": 9764,
+      "full_skill_md_tokens": 2441
+    },
+    "primary_catalog": {
+      "total_skills": 281,
+      "core_top_level_skills": 102,
+      "primary_pack_skills": 179,
+      "mean_discovery_tokens_per_skill": 91.77,
+      "median_discovery_tokens_per_skill": 94,
+      "mean_body_tokens_per_skill": 2926.99,
+      "median_body_tokens_per_skill": 2482,
+      "total_primary_discovery_tokens": 25787,
+      "total_primary_body_tokens": 822483
+    },
+    "comparisons": [
+      {
+        "label": "50_skills",
+        "skills_linked": 50,
+        "direct_discovery_tokens": 4353,
+        "orchestrator_discovery_tokens": 124,
+        "tokens_saved": 4229,
+        "reduction_pct": 97.15,
+        "overhead_multiplier": 35.1,
+        "direct_eager_body_tokens": 142562
+      },
+      {
+        "label": "100_skills",
+        "skills_linked": 100,
+        "direct_discovery_tokens": 8484,
+        "orchestrator_discovery_tokens": 124,
+        "tokens_saved": 8360,
+        "reduction_pct": 98.54,
+        "overhead_multiplier": 68.42,
+        "direct_eager_body_tokens": 286277
+      },
+      {
+        "label": "all_primary_vault_skills",
+        "skills_linked": 281,
+        "direct_discovery_tokens": 25787,
+        "orchestrator_discovery_tokens": 124,
+        "tokens_saved": 25663,
+        "reduction_pct": 99.52,
+        "overhead_multiplier": 207.96,
+        "direct_eager_body_tokens": 822483
+      }
+    ],
+    "secondary_catalog": {
+      "secondary_skills_count": 6232,
+      "combined_vault_skills_count": 6513,
+      "combined_direct_discovery_tokens": 356060,
+      "tokens_saved_vs_combined": 355936,
+      "reduction_pct_vs_combined": 99.97,
+      "overhead_multiplier_vs_combined": 2871.45
+    },
+    "wave_isolation_estimate": {
+      "single_wave_subagent_avg_tokens": 2927,
+      "orchestrator_plus_single_wave_tokens": 5368,
+      "naive_3_skill_parent_thread_tokens": 8781
+    }
+  },
+  "routing": {
+    "index_build_ms": 2.75,
+    "total_queries": 141,
+    "positive_total": 125,
+    "positive_rank1_passed": 122,
+    "rank1_accuracy": 0.976,
+    "rank1_accuracy_pct": 97.6,
+    "negative_total": 16,
+    "negative_passed": 16,
+    "negative_recall": 1.0,
+    "negative_recall_pct": 100.0,
+    "destructive_false_triggers": 0,
+    "mean_latency_ms": 0.408,
+    "median_latency_ms": 0.362,
+    "p95_latency_ms": 0.754,
+    "p99_latency_ms": 1.261,
+    "thresholds": {
+      "min_rank1_accuracy": 0.95,
+      "max_mean_latency_ms": 5.0,
+      "max_destructive_false_triggers": 0
+    },
+    "passed": true,
+    "pos_failures": [
+      {
+        "query": "challenge our plan against GLOSSARY.md CONTEXT.md and update ADRs inline",
+        "expected": [
+          "grill-with-docs"
+        ],
+        "got_top3": [
+          [
+            "domain-modeling",
+            1.03,
+            0.2504
+          ],
+          [
+            "documentation-and-adrs",
+            0.755,
+            0.1758
+          ],
+          [
+            "context-engineering",
+            0.5531,
+            0.142
+          ]
+        ]
+      },
+      {
+        "query": "execute this spec with TDD at agreed seams and run code-review before committing",
+        "expected": [
+          "implement"
+        ],
+        "got_top3": [
+          [
+            "code-review",
+            1.2207,
+            0.1399
+          ],
+          [
+            "spec-driven-development",
+            1.0567,
+            0.2041
+          ],
+          [
+            "test-driven-development",
+            1.0092,
+            0.1995
+          ]
+        ]
+      },
+      {
+        "query": "execute an entire spec as a task graph using parallel subagents on the ready frontier",
+        "expected": [
+          "implement-spec"
+        ],
+        "got_top3": [
+          [
+            "planning-and-task-breakdown",
+            1.03,
+            0.1658
+          ],
+          [
+            "spec-driven-development",
+            1.0286,
+            0.1622
+          ],
+          [
+            "implement-spec",
+            0.9576,
+            0.1639
+          ]
+        ]
+      }
+    ],
+    "neg_failures": []
+  },
+  "passed": true
+}

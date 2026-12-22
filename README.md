@@ -5,92 +5,116 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Python 3.11+ Stdlib](https://img.shields.io/badge/Python-3.11%2B%20stdlib--only-blue.svg)](https://www.python.org/)
 
-**Install 240+ developer agent skills without drowning your context window.**
+Isolate 240+ SHA-pinned agent skills inside an unlinked local vault, expose one 124-token orchestrator skill to your coding agent, route tasks in under 1 ms via BM25+TF-IDF and Kahn DAG scheduling, and enforce fail-closed OS sandboxing across Claude Code, Codex, Cursor, Gemini CLI, Antigravity, and OpenCode.
 
-`every-skill` isolates your entire skill library inside an **unlinked local vault (`~/.agents/skill-vault/`)**, exposes **only one ~120-token `skill-orchestrator/SKILL.md`** to your coding agent, routes tasks in **< 1 ms** with a deterministic BM25/TF-IDF + Kahn DAG scheduler, and enforces **fail-closed SHA-256 lockfile verification & OS sandboxing** outside the LLM across **Antigravity**, **Claude Code**, **OpenAI Codex CLI**, **Cursor**, **Gemini CLI**, and **OpenCode**.
+![Skill Orchestrator Demo](./assets/hero-demo.svg)
+
+---
+
+## Why an Unlinked Skill Vault
+
+Linking 50 to 280 coding agent skills directly into a host runtime creates three immediate failure modes. First, every session pays thousands of upfront discovery tokens just to list `SKILL.md` frontmatter, and hosts with a 1% context listing cap silently drop skills before the agent sees them. Second, overlapping skills compete inside the same prompt and trigger inconsistent tool loops. Third, unpinned upstream skill repositories can change silently between updates without cryptographic verification.
+
+`skill-orchestrator` solves all three outside the LLM. Your entire skill library lives inside an unlinked local directory (`~/.agents/skill-vault/`) that your coding agent never enumerates at startup. Only one compact entrypoint (`skill-orchestrator/SKILL.md`, 124 discovery tokens) is linked into the host. When a non-trivial task arrives, a zero-dependency Python 3.11+ router selects the minimal conflict-free skill subset in under one millisecond, schedules parallel waves via Kahn topological sorting, and loads each skill body on demand inside fresh wave-scoped subagents guarded by SHA-256 lockfile verification and OS-level sandboxing.
 
 ---
 
 ## Quick Start (~22 MB Default Core Profile)
 
-### macOS / Linux
+Install the default `core` profile (~22 MB, under 15 seconds) on macOS, Linux, or Windows, or wire the orchestrator directly through your host runtime's plugin or MCP interface.
 
 ```bash
-git clone https://github.com/dhirendra1729/every-skill.git
-cd every-skill
+# macOS / Linux (~22 MB core profile)
+git clone https://github.com/dhirendra1729/every-skill.git && cd every-skill
 ./setup.sh
 ```
 
-### Windows (PowerShell 5.1+ / 7+)
-
 ```powershell
-git clone https://github.com/dhirendra1729/every-skill.git
-cd every-skill
+# Windows PowerShell 5.1+ / 7+
+git clone https://github.com/dhirendra1729/every-skill.git; cd every-skill
 .\setup.ps1
 ```
 
-### Multi-Harness Plugin & CLI Installs
-
-| Host / Ecosystem | Install Command |
+| Host / Ecosystem | Install / Wire Command |
 | :--- | :--- |
 | **Claude Code (Self-Hosted Marketplace)** | `/plugin marketplace add dhirendra1729/every-skill` then `/plugin install skill-orchestrator` |
 | **Vercel `skills` CLI (40+ Agents)** | `npx skills add dhirendra1729/every-skill --skill skill-orchestrator` |
 | **Gemini CLI Extension** | `gemini extensions install https://github.com/dhirendra1729/every-skill` |
-| **Cursor / Codex / Antigravity** | Ships native `.cursor-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, and root `plugin.json` |
-| **CLI Wrapper (Node 18+)** | `node bin/skill-orchestrator.mjs init --profile core,web-fullstack` (or `npx @dhirendra1729/skill-orchestrator`) |
-| **Local Stdio MCP Server** | `.mcp.json` runs `python3 skills/skill-orchestrator/scripts/mcp_server.py` (zero `pip` installs) |
-| **BYOS (Wrap Your Existing Skills, 0 MB)** | `./setup.sh --profile byos` (or `.\setup.ps1 -Profile byos`) |
+| **Cursor / Codex / Antigravity** | Native `.cursor-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, and root `plugin.json` |
+| **Zero-Dep Node CLI (Node 18+)** | `npx @dhirendra1729/skill-orchestrator init --profile core,web-fullstack` (or `node bin/skill-orchestrator.mjs`) |
+| **Local Stdio MCP Server** | [`.mcp.json`](./.mcp.json) runs `python3 skills/skill-orchestrator/scripts/mcp_server.py` (zero `pip` deps) |
+| **BYOS (Wrap Existing Local Vault, 0 MB)** | `./setup.sh --profile byos` (or `.\setup.ps1 -Profile byos`) |
 
 ---
 
-## Modular SHA-Pinned Skill Profiles (`catalog-manifest.json` v2.0)
+## Measured Benchmarks
 
-Every upstream repository in [`catalog-manifest.json`](./catalog-manifest.json) (**123 repos / 242 extracts**) is pinned to an **exact 40-character Git commit SHA** (`100%` pinned) and records its commit provenance into `skills-lock.json`.
+All metrics below were recorded on Linux x86_64 (`2026-12-22`) using deterministic Python 3.11+ standard-library harnesses checked into this repository. Token overhead applies `ceil(chars / 4)` identically to `name: description` frontmatter for both the orchestrator and directly linked skills. The full methodology, corpus breakdown, three real parser edge cases caught and fixed by the replay suite, and checked-in JSON artifacts live in [`benchmarks/BENCHMARKS.md`](./benchmarks/BENCHMARKS.md).
 
-Run `./setup.sh` for the fast ~22 MB `core` default, or combine any domain profiles:
+| Benchmark | Measured Result | Baseline / Corpus | Latency |
+| :--- | :--- | :--- | :--- |
+| **Upfront Discovery (100 Skills)** | **124 tokens** (**-98.54%**, `68.4x` reduction) | `8,484` tokens linked directly | Static |
+| **Upfront Discovery (281 Primary)** | **124 tokens** (**-99.52%**, `208.0x` reduction) | `25,787` tokens (`356,060` across 6,513 combined, `-99.97%`) | Static |
+| **Tier 2 Hybrid Router (`match_skills.py`)** | **97.6% Rank-1** (`122/125`), **100% neg recall** (`16/16`), **0 destructive FP** | 281 primary skills, 141 eval queries | **0.408 ms** mean / **0.754 ms** p95 |
+| **Security Guard Replay (`policy_gate.py`)** | **100.00% deny** (`359/359`), **100.00% ask** (`125/125`), **0.000% benign FP** (`0/678`) | **1,162 cases** across 5 host payload formats | **0.0375 ms** mean / **0.0980 ms** p95 |
+
+![Token & Architecture Comparison](./assets/before-after-tokens.svg)
+
+Reproduce every benchmark locally with zero external dependencies:
 
 ```bash
-# Install Core + Web Fullstack + AI Engineering
-./setup.sh --profile core,web-fullstack,ai-engineer
+python3 benchmarks/guard_replay.py --out benchmarks/results/guard_replay_results.json
+python3 benchmarks/token_and_routing_bench.py --out benchmarks/results/routing_benchmark.json
+python3 benchmarks/token_and_routing_bench.py --fixture   # CI-safe mode (zero vault required)
+```
 
-# Inspect all 11 profiles & sizes
-./setup.sh --list-profiles
+Scope caveat: these benchmarks verify deterministic local routing, upfront discovery token overhead, and pre-tool security gate enforcement. Three Tier 2 positive queries (`grill-with-docs`, `implement`, `implement-spec`) currently miss Rank-1 against closely related engineering skills, and end-to-end LLM behavioral comparisons run separately via `skills/skill-orchestrator/evals/tier3_harness.py`.
 
-# Add another profile later, rebuild registry & lockfile, and verify
-python3 ~/.agents/skills/skill-orchestrator/scripts/fetch_vault.py --profile cloud-devops,security
+---
+
+## 11 Modular SHA-Pinned Profiles
+
+Every upstream repository in [`catalog-manifest.json`](./catalog-manifest.json) (**123 repositories + 1 pinned raw-file entry = 242 extracts**) is pinned to an exact 40-character Git commit SHA (`100%` pinned) and records commit provenance inside `skills-lock.json`. Weekly automated pin checks open reviewable pull requests via [`.github/workflows/update-pins.yml`](./.github/workflows/update-pins.yml). Browse all 123 pinned repositories and licenses in [`docs/CATALOG.md`](./docs/CATALOG.md), or search skills and test BM25/DAG wave planning in your browser using the [Interactive Vault Explorer & DAG Playground](./docs/index.html).
+
+| Profile | Est. Size | Repos | Extracts | Highlights |
+| :--- | :---: | :---: | :---: | :--- |
+| **`core`** *(default)* | ~22 MB | 27 | 140 | SDLC spines (`mattpocock`, `addyosmani`, `obra/superpowers`, `anthropics/skills`), deep research, review, docs, modern Python |
+| **`web-fullstack`** | ~24 MB | 32 | 56 | React/Next.js, Vercel AI SDK, shadcn/ui, Vue/Nuxt/Vite (`antfu`), Svelte, Angular, GSAP, Figma, Prisma, Auth, Supabase, Stripe |
+| **`cloud-devops`** | ~35 MB | 13 | 19 | Docker, AWS, Cloudflare full pack, Terraform, OpenTofu, Pulumi, mirrord/K8s, Grafana, Datadog, OpenTelemetry, PostHog |
+| **`ai-engineer`** | ~32 MB | 10 | 21 | Anthropic MCP Builder & Claude API, OpenAI Skills, Hugging Face, LangChain/LangGraph, Pydantic AI, Gemini, Qdrant |
+| **`data-eng`** | ~28 MB | 16 | 21 | DuckDB, dbt, Airflow, ClickHouse, PostgresAI, PlanetScale, Neon, MongoDB, Redis, Turso/SQLite, Databricks, Snowflake |
+| **`mobile`** | ~16 MB | 8 | 14 | Expo, Callstack React Native, Flutter/Dart, SwiftUI, iOS Simulator, Firebase, Kotlin |
+| **`security`** | ~18 MB | 5 | 34 | Trail of Bits SAST/fuzzing/smart-contract plugins, Cloudflare `security-audit-skill`, OpenAI threat modeling, Sentry GHA |
+| **`qa-automation`** | ~12 MB | 8 | 19 | Playwright (CLI, E2E, DevTools), Cypress, LambdaTest 94-framework QA pack, Anthropic `webapp-testing`, n8n |
+| **`design-pro`** | ~180 MB | 16 | 16 | Impeccable, Emil Kowalski, Ibelick UI, Jakub Krehel, Design Critic, Diagram Design, Archify, UI/UX Pro Max, Motion |
+| **`heavy-packs`** | ~1.75 GB | 23 | 23 | Opt-in multi-hundred-skill packs and hubs (`sickn33`, `scientific-agent-skills`, `gstack`, `google/skills`, `microsoft/skills`) |
+| **`byos`** | **0 MB** | 0 | 0 | Bring-Your-Own-Skills: installs only `skill-orchestrator` and fail-closed hooks over your existing local vault |
+
+Add profiles anytime, rebuild the registry and lockfile, and verify SHA-256 integrity:
+
+```bash
+python3 ~/.agents/skills/skill-orchestrator/scripts/fetch_vault.py --profile web-fullstack,security
 python3 ~/.agents/skills/skill-orchestrator/scripts/build_registry.py
 python3 ~/.agents/skills/skill-orchestrator/scripts/build_registry.py --verify-lock
 ```
 
-| Profile | Est. Size | Repos | Extracts | What's Included |
-| :--- | :---: | :---: | :---: | :--- |
-| **`core`** *(default)* | ~22 MB | 27 | 140 | Core SDLC spines (`mattpocock`, `addyosmani`, `obra/superpowers`, `anthropics/skills`), deep research, code review, docs, security basics, modern Python & GitHub workflows |
-| **`web-fullstack`** | ~24 MB | 32 | 56 | React/Next.js, Vercel AI SDK, shadcn/ui, Vue/Nuxt/Vite/Vitest (`antfu`), Svelte, Angular, GSAP, Figma, Prisma, Better Auth, Clerk, Resend, GraphQL, Supabase, Stripe, Tailwind v4 |
-| **`cloud-devops`** | ~35 MB | 13 | 19 | Docker, AWS (`aws/agent-toolkit-for-aws`), Cloudflare full pack, HashiCorp Terraform, OpenTofu, Pulumi, mirrord/K8s, Grafana, Datadog, OpenTelemetry, PostHog |
-| **`ai-engineer`** | ~32 MB | 10 | 21 | Anthropic MCP Builder & Claude API, OpenAI Skills, Vercel AI SDK, Hugging Face, LangChain/LangGraph, Pydantic AI, Gemini, Context Engineering, AI Research, Qdrant |
-| **`data-eng`** | ~28 MB | 16 | 21 | DuckDB, dbt, Apache Airflow, ClickHouse, PostgresAI, PlanetScale, Neon, MongoDB, Redis, Turso/SQLite, Databricks, Snowflake |
-| **`mobile`** | ~16 MB | 8 | 14 | Expo, Callstack React Native, Flutter/Dart, SwiftUI, iOS Simulator, Firebase, Kotlin, Vercel React Native |
-| **`security`** | ~18 MB | 5 | 34 | Trail of Bits security/fuzzing/SAST/smart-contract plugins, Cloudflare `security-audit-skill`, OpenAI threat-modeling, Sentry GHA review, Firebase rules auditor |
-| **`qa-automation`** | ~12 MB | 8 | 19 | Playwright (CLI + E2E + Skill + DevTools), Cypress, LambdaTest 94-framework QA pack, Anthropic `webapp-testing`, n8n workflow automation |
-| **`design-pro`** | ~180 MB | 16 | 16 | Impeccable, Emil Kowalski, Ibelick UI, Jakub Krehel, Design Critic, Diagram Design, Archify, UI/UX Pro Max, Motion Design, Taste Skill |
-| **`heavy-packs`** | ~1.75 GB | 23 | 23 | Large multi-hundred-skill packs & aggregator hubs (`sickn33`, `scientific-agent-skills`, `MengTo`, `gstack`, `rea`, `baoyu-design`, `google/skills`, `microsoft/skills`, `ComposioHQ`, `VoltAgent`) |
-| **`byos`** | **0 MB** | 0 | 0 | Bring-Your-Own-Skills: installs only `skill-orchestrator` + fail-closed hooks over your existing local vault |
-
 ---
 
-## Local Stdio MCP Server (Zero Dependencies)
+## 5-Tool Local Stdio MCP Server
 
-`skills/skill-orchestrator/scripts/mcp_server.py` implements JSON-RPC 2.0 over stdio (supporting both newline-delimited JSON and `Content-Length` framing) using Python 3.11+ stdlib only, exposing **5 deterministic local tools**:
+`skills/skill-orchestrator/scripts/mcp_server.py` implements JSON-RPC 2.0 over stdio (supporting both newline-delimited JSON and `Content-Length` framing) using Python 3.11+ standard library modules only. Any MCP-capable host can load [`.mcp.json`](./.mcp.json) to call five deterministic local tools without installing third-party packages:
 
-1. **`route_skills`** — Sub-2ms hybrid 20/80 BM25 + TF-IDF skill routing, mutex deduplication, Kahn DAG wave scheduling, and compositional exfiltration checks.
-2. **`project_doctor`** — Read-only `/improve` codebase health scan or Phase 4 diff-only scan (JSON or **SARIF 2.1.0** for GitHub Code Scanning).
-3. **`verify_vault`** — Live cryptographic SHA-256 verification of vault skills against `skills-lock.json`.
-4. **`checkpoint_state`** — Atomic dual-artifact `.orchestrator/contract.json` + `state.md` lifecycle (`status`, `init`, `decision`, `veto`; self-grading strictly disallowed).
-5. **`list_profiles`** — Inspect all 11 modular SHA-pinned catalog profiles and preview included repos.
+1. **`route_skills`**: Sub-millisecond hybrid 20/80 BM25+TF-IDF skill routing, mutex deduplication, Kahn DAG wave scheduling, and compositional exfiltration checks.
+2. **`project_doctor`**: Read-only `/improve` codebase health scan or Phase 4 diff-only scan with JSON and **SARIF 2.1.0** export for GitHub Code Scanning.
+3. **`verify_vault`**: Live SHA-256 verification of primary and secondary vault skills against `skills-lock.json`.
+4. **`checkpoint_state`**: Atomic dual-artifact `.orchestrator/contract.json` and `state.md` lifecycle management (`status`, `init`, `decision`, `veto`; self-grading strictly blocked).
+5. **`list_profiles`**: Inspect all 11 modular SHA-pinned catalog profiles and preview included upstream repositories.
 
 ---
 
 ## Architecture
+
+Execution separates planning, wave-scoped implementation, external policy enforcement, and independent read-only grading so a coding agent cannot silently modify its own contract or bypass vault integrity checks.
 
 ```mermaid
 flowchart TD
@@ -124,59 +148,49 @@ flowchart TD
     MCP -.-> P4F
 ```
 
-### Core Engineering Guarantees
-
-| Layer | Implementation | Guarantee |
-| :--- | :--- | :--- |
-| **Zero Context Bloat** | `~/.agents/skill-vault/` + single `skill-orchestrator/SKILL.md` (`157` lines) | Cuts upfront skill-discovery tokens by **97.6%–98.8%** and avoids silent 1% listing-cap eviction. |
-| **Supply-Chain Pinning** | 100% 40-char commit SHAs + `.source-commit` + `skills-lock.json` | Every primary & secondary vault skill is SHA-256 locked; `policy_gate.py` fails closed on tampered or untracked vault paths. |
-| **Hybrid Sub-ms Router** | `scripts/match_skills.py` (20/80 BM25+TF-IDF, `SHORT_TERMS`, aliases) | **97.6% Rank-1** accuracy, **100% negative recall**, **0% destructive FP**, **< 0.5 ms** mean routing latency. |
-| **Cross-Platform Sandbox** | `scripts/sandbox_exec.py` (Linux `bwrap` + macOS `sandbox-exec` Seatbelt) | Enforces `no-net-rw` and `ro-zero-secrets` isolation and blocks `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.claude`. |
-| **Independent Grading** | `scripts/checkpoint.py` + `agents/grader.md` | Default-FAIL `contract.json` rejects self-grading (`evaluator_id == author_id`) and blocks direct edits via `policy_gate.py`. |
-| **Project Doctor + SARIF** | `scripts/fingerprint_repo.py` (`--full` / `--diff-only` / `--sarif`) | Stack detection, git-timestamp doc drift, `.orchestrator-ignore.json` suppressions, and SARIF 2.1.0 Code Scanning export. |
-
 ---
 
 ## Supported Host Runtimes
 
-| Host Agent | Live Hook / Plugin Support | Notes |
+Every supported runtime receives native plugin metadata and fail-closed hook wiring that invokes `policy_gate.py` before shell commands or vault file reads execute.
+
+| Host Agent | Live Hook / Plugin Manifest | Enforcement Model |
 | :--- | :--- | :--- |
-| **Antigravity** | `~/.gemini/config/hooks.json` + `.antigravity-plugin/plugin.json` | Wired automatically by `./setup.sh` / `.\setup.ps1`. |
-| **Claude Code** | `~/.claude/settings.json` + `.claude-plugin/{plugin,marketplace}.json` | Self-hosted marketplace + `onFailure: "block"` fail-closed hooks. |
-| **OpenAI Codex CLI** | `~/.codex/hooks.json` + `.codex-plugin/plugin.json` | Wired automatically (`onFailure: "block"`). |
-| **Gemini CLI** | `~/.gemini/settings.json` + `gemini-extension.json` | Strict JSON-only stdout; conservatively maps `ask` -> `deny`. |
-| **Cursor** | `.cursor/hooks.json` + `.cursor-plugin/plugin.json` | Native `failClosed: true` hook manifest + MCP integration. |
-| **OpenCode** | `.opencode/plugins/` (`hooks/opencode-plugin.ts`) | Enforces both `deny` and `ask` verdicts from `policy_gate.py`. |
+| **Antigravity** | `~/.gemini/config/hooks.json` + `.antigravity-plugin/plugin.json` | Fail-closed pre-tool hook wired by `setup.sh` / `setup.ps1` |
+| **Claude Code** | `~/.claude/settings.json` + `.claude-plugin/{plugin,marketplace}.json` | Self-hosted marketplace + `onFailure: "block"` hooks |
+| **OpenAI Codex CLI** | `~/.codex/hooks.json` + `.codex-plugin/plugin.json` | Fail-closed hook (`onFailure: "block"`) |
+| **Gemini CLI** | `~/.gemini/settings.json` + `gemini-extension.json` | Strict JSON stdout; conservatively maps `ask` to `deny` |
+| **Cursor** | `.cursor/hooks.json` + `.cursor-plugin/plugin.json` | Native `failClosed: true` hook manifest + MCP integration |
+| **OpenCode** | `.opencode/plugins/` (`hooks/opencode-plugin.ts`) | Enforces both `deny` and `ask` verdicts from `policy_gate.py` |
 
 ---
 
-## Daily CLI & Verification Commands
+## Daily CLI & Verification
+
+Run routing, codebase diagnostics, lockfile verification, and the automated 3-tier verification suite from the terminal or inside CI:
 
 ```bash
-# CLI wrapper (zero npm runtime deps)
+# Daily zero-dep CLI commands
 node bin/skill-orchestrator.mjs profiles
 node bin/skill-orchestrator.mjs route "audit Postgres RLS policies and add Playwright tests"
 node bin/skill-orchestrator.mjs doctor --full --sarif
 node bin/skill-orchestrator.mjs verify
-node bin/skill-orchestrator.mjs hooks --dry-run
-node bin/skill-orchestrator.mjs mcp
 
-# Automated 3-tier verification suite
-python3 skills/skill-orchestrator/evals/tier1_structural.py --fixture   # CI fixture mode (zero network)
-python3 ~/.agents/skills/skill-orchestrator/evals/tier1_structural.py   # Live vault + MCP + policy gate
-python3 ~/.agents/skills/skill-orchestrator/evals/tier2_routing.py      # 125 positives + 16 negatives
-python3 skills/skill-orchestrator/evals/tier3_harness.py                # Behavioral eval schema
+# Rebuild registry & lockfile, then verify SHA-256 integrity
+python3 ~/.agents/skills/skill-orchestrator/scripts/build_registry.py
+python3 ~/.agents/skills/skill-orchestrator/scripts/build_registry.py --verify-lock
+
+# 3-tier verification suite
+python3 skills/skill-orchestrator/evals/tier1_structural.py --fixture
+python3 ~/.agents/skills/skill-orchestrator/evals/tier1_structural.py
+python3 ~/.agents/skills/skill-orchestrator/evals/tier2_routing.py
+python3 skills/skill-orchestrator/evals/tier3_harness.py
 ```
 
 ---
 
-## Security & Contributing
+## Security, Contributing & License
 
-- See [SECURITY.md](./SECURITY.md) for our threat model, SHA-256 lockfile boundary, and vulnerability reporting policy.
-- See [CONTRIBUTING.md](./CONTRIBUTING.md) for adding new SHA-pinned skills, profiles, and running local CI checks.
-- See [CHANGELOG.md](./CHANGELOG.md) for release history.
+Maintained by Dhirendra (`dhirendra1729`). Read [SECURITY.md](./SECURITY.md) for the SHA-256 lockfile boundary, Linux `bwrap` / macOS Seatbelt sandbox profiles, and private vulnerability reporting. See [CONTRIBUTING.md](./CONTRIBUTING.md) to add SHA-pinned skills or profiles, [CHANGELOG.md](./CHANGELOG.md) for release notes, and [docs/LAUNCH_KIT.md](./docs/LAUNCH_KIT.md) for maintainer release hygiene.
 
-## License
-
-- The orchestrator (`skills/skill-orchestrator/`), installers (`setup.sh`, `setup.ps1`), CLI (`bin/`), plugin manifests, `catalog-manifest.json`, and bundled `skill-vault/` skills are licensed under the **MIT License** — see [LICENSE](./LICENSE).
-- Upstream skills fetched into your local `~/.agents/skill-vault/` retain their respective upstream licenses and ownership.
+The orchestrator (`skills/skill-orchestrator/`), installers (`setup.sh`, `setup.ps1`), CLI (`bin/`), plugin manifests, `catalog-manifest.json`, and bundled vault skills are released under the **MIT License** ([LICENSE](./LICENSE)). Upstream skills fetched into `~/.agents/skill-vault/` retain their respective upstream licenses and ownership.
