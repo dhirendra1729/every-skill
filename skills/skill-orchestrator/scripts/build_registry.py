@@ -52,7 +52,33 @@ PRIMARY_PACKS: frozenset[str] = frozenset({
     "emilkowalski-skills",
     "jakubkrehel-skills",
     "ui-ux-pro-max-skill",
-    # Phase B official vendor & ecosystem compact packs
+})
+
+# Mega-packs, official vendor packs, and ecosystem aggregator hubs indexed into opt-in
+# registry-packs.json (100% SHA-256 locked in skills-lock.json; searchable via --include-packs)
+# so primary registry.json stays sharp (<0.5 ms mean, >=95% Rank-1, 16/16 negative recall).
+SECONDARY_PACKS: frozenset[str] = frozenset({
+    "claude-seo",
+    "dotnet-skills",
+    "cc-skills-golang",
+    "marketingskills",
+    "Jeffallan-claude-skills",
+    "awesome-gamedev-agent-skills",
+    "designer-skills",
+    "scientific-agent-skills",
+    "microsoft-skills",
+    "google-skills",
+    "MengTo-Skills",
+    "Deep-Research-skills",
+    "agent-rules-books",
+    "baoyu-design",
+    "convexskills",
+    "veniceai-skills",
+    "alpaca-skills",
+    "rea",
+    "ComposioHQ-awesome-claude-skills",
+    "sickn33-agentic-awesome-skills",
+    # Phase B official vendor & domain packs (750+ skills, locked & searchable via --include-packs)
     "docker-skills",
     "prisma-skills",
     "neon-agent-skills",
@@ -94,31 +120,6 @@ PRIMARY_PACKS: frozenset[str] = frozenset({
     "aws-cdk-skills",
     "speakeasy-openapi-skills",
     "turso-agent-skills",
-})
-
-# Mega-packs and ecosystem aggregator hubs indexed into opt-in registry-packs.json
-SECONDARY_PACKS: frozenset[str] = frozenset({
-    "claude-seo",
-    "dotnet-skills",
-    "cc-skills-golang",
-    "marketingskills",
-    "Jeffallan-claude-skills",
-    "awesome-gamedev-agent-skills",
-    "designer-skills",
-    "scientific-agent-skills",
-    "microsoft-skills",
-    "google-skills",
-    "MengTo-Skills",
-    "Deep-Research-skills",
-    "agent-rules-books",
-    "baoyu-design",
-    "convexskills",
-    "veniceai-skills",
-    "alpaca-skills",
-    "rea",
-    "ComposioHQ-awesome-claude-skills",
-    "sickn33-agentic-awesome-skills",
-    # Phase B large vendor & domain packs
     "aws-agent-toolkit",
     "datadog-agent-skills",
     "databricks-agent-skills",
