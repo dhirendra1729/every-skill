@@ -74,7 +74,7 @@ Scope caveat: these benchmarks verify deterministic local routing, upfront disco
 
 ## 11 Modular SHA-Pinned Profiles
 
-Every upstream repository in [`catalog-manifest.json`](./catalog-manifest.json) (**123 repositories + 1 pinned raw-file entry = 242 extracts**) is pinned to an exact 40-character Git commit SHA (`100%` pinned) and records commit provenance inside `skills-lock.json`. Weekly automated pin checks open reviewable pull requests via [`.github/workflows/update-pins.yml`](./.github/workflows/update-pins.yml). Browse all 123 pinned repositories and licenses in [`docs/CATALOG.md`](./docs/CATALOG.md), or search skills and test BM25/DAG wave planning in your browser using the [Interactive Vault Explorer & DAG Playground](./docs/index.html).
+Every upstream repository in [`catalog-manifest.json`](./catalog-manifest.json) (**123 repositories + 1 pinned raw-file entry = 242 extracts**) is pinned to an exact 40-character Git commit SHA (`100%` pinned) and records commit provenance inside `skills-lock.json`. Weekly automated pin checks open reviewable pull requests via [`.github/workflows/update-pins.yml`](./.github/workflows/update-pins.yml). Browse all 123 pinned repositories and licenses in [`docs/CATALOG.md`](./docs/CATALOG.md), or search skills and test BM25/DAG wave planning in your browser using the [Interactive Vault Explorer & DAG Playground](https://dhirendra1729.github.io/every-skill/) ([source](./docs/index.html)).
 
 | Profile | Est. Size | Repos | Extracts | Highlights |
 | :--- | :---: | :---: | :---: | :--- |

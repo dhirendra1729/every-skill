@@ -33,6 +33,11 @@
   "files": [
     "bin/",
     "skills/skill-orchestrator/",
+    "!**/__pycache__/**",
+    "!**/*.pyc",
+    "!skills/skill-orchestrator/references/registry.json",
+    "!skills/skill-orchestrator/references/registry-packs.json",
+    "!skills/skill-orchestrator/references/skills-lock.json",
     "catalog-manifest.json",
     "setup.sh",
     "setup.ps1",
