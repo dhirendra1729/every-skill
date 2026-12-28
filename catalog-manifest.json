@@ -166,7 +166,7 @@
           "dest": "setup-ts-deep-modules"
         }
       ],
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581"
     },
     {
       "repo": "addyosmani/agent-skills",
@@ -277,7 +277,7 @@
           "dest": "documentation-and-adrs"
         }
       ],
-      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41"
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08"
     },
     {
       "repo": "obra/superpowers",
@@ -371,7 +371,7 @@
           "dest": "skill-reviewer"
         }
       ],
-      "commit": "f8fa22e2e23adef1ad27a17b9a006b7f39b56f8f"
+      "commit": "260786be602b8f7d18c5d65103ef6109feb74391"
     },
     {
       "repo": "anthropics/skills",
@@ -433,7 +433,7 @@
           "dest": "theme-factory"
         }
       ],
-      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070"
     },
     {
       "repo": "vercel-labs/agent-skills",
@@ -678,7 +678,7 @@
           "dest": "impeccable"
         }
       ],
-      "commit": "c65dbb6b6fa75df118629698b53190564d2e7843"
+      "commit": "4216d6b1d942f86182a098b63badabaff4019138"
     },
     {
       "repo": "nimadorostkar/Claude-Skills-collection",
@@ -709,7 +709,7 @@
           "dest": "ui-ux-pro-max-skill"
         }
       ],
-      "commit": "08bf7cb659675b8a5a7957904bc36315f0f798fe"
+      "commit": "336a501bafa5d34c3d91f39b45d35636d410252b"
     },
     {
       "repo": "panando/deep-research",
@@ -755,7 +755,7 @@
           "dest": "impeccable-design-polish"
         }
       ],
-      "commit": "7f5c0c0d96313388847a0a3aa66a87b7fb6b020d"
+      "commit": "84b2d940fc30b01360c2adf65c799c6c674f4d32"
     },
     {
       "repo": "Leonxlnx/taste-skill",
@@ -770,7 +770,7 @@
           "dest": "taste-skill"
         }
       ],
-      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb"
+      "commit": "033b4aa63209158a6a8dd90c8a20bc2e782efbca"
     },
     {
       "repo": "Ozzeron/prompt-pack",
@@ -846,7 +846,7 @@
           "dest": "diagram-design"
         }
       ],
-      "commit": "95425ddeaa260935288e498ac36f1a8a7cbd90e6"
+      "commit": "3cdee549ed441f9e3388bdb02551b25f4ae9b85e"
     },
     {
       "repo": "tt-a1i/archify",
@@ -861,7 +861,7 @@
           "dest": "archify"
         }
       ],
-      "commit": "35b223035dc0f99287838ed3d51f9ac373877ffe"
+      "commit": "4bf3d33a43a7f95e8c0af6c6194eafda4fcc8c87"
     },
     {
       "repo": "supabase/agent-skills",
@@ -912,7 +912,7 @@
           "dest": "open-code-review"
         }
       ],
-      "commit": "d4b858c78fa412b1937cb9d7d9de687cf62352b3"
+      "commit": "e4d87a0e40fe40fe2eb636997ea238ca68c2fadc"
     },
     {
       "repo": "awesome-skills/code-review-skill",
@@ -1019,7 +1019,7 @@
           "dest": "humanizer"
         }
       ],
-      "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b"
+      "commit": "897c4c2d4ba6af94e842382c0a1df9fea419e121"
     },
     {
       "repo": "virgiliojr94/book-to-skill",
@@ -1034,7 +1034,7 @@
           "dest": "book-to-skill"
         }
       ],
-      "commit": "9baabdea8d47218fd7041d11df57949bd5da656e"
+      "commit": "263b0dfa0409ebd077659d126eb2e7769aa338c5"
     },
     {
       "repo": "Bhanunamikaze/Agentic-SEO-Skill",
@@ -1095,7 +1095,7 @@
           "dest": "emilkowalski-skills"
         }
       ],
-      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423"
     },
     {
       "repo": "ibelick/skills",
@@ -1111,7 +1111,7 @@
           "dest": "ibelick-ui-skills"
         }
       ],
-      "commit": "62ac2c76e189f040b8088e45be3ff4508b04f1b1"
+      "commit": "301548b627b2415413756e85203f1cd1d47b77b4"
     },
     {
       "repo": "jakubkrehel/skills",
@@ -1126,7 +1126,7 @@
           "dest": "jakubkrehel-skills"
         }
       ],
-      "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a"
+      "commit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36"
     },
     {
       "repo": "elayadesign/ai-design-skills",
@@ -1171,7 +1171,7 @@
           "dest": "stripe-ai"
         }
       ],
-      "commit": "a5ce32a26dfa46cc41835fb33dbbf0b1d7443618"
+      "commit": "335fe82ee80360ef58431ed621446dcc5ecad105"
     },
     {
       "repo": "hashicorp/agent-skills",
@@ -1249,7 +1249,7 @@
           "dest": "aws-agent-toolkit"
         }
       ],
-      "commit": "926b7356d4d79374f583fa3415092c36ae60da11"
+      "commit": "80ccde7c69517ded213d18deddee7ab2d7afc23d"
     },
     {
       "repo": "antonbabenko/terraform-skill",
@@ -1280,7 +1280,7 @@
           "dest": "docker-skills"
         }
       ],
-      "commit": "8dda0341f9789928a2bc94d76b5fa822500ad830"
+      "commit": "80c327c9d2303393b0604aa04a61bfe84bb0e739"
     },
     {
       "repo": "pulumi/agent-skills",
@@ -1310,7 +1310,7 @@
           "dest": "mirrord-k8s-skills"
         }
       ],
-      "commit": "a9bf63f93577ba889e305e290ce909e9636d6476"
+      "commit": "487f39f51625547b768d190b932f882d1e2d4f94"
     },
     {
       "repo": "zxkane/aws-skills",
@@ -1340,7 +1340,7 @@
           "dest": "planetscale-database-skills"
         }
       ],
-      "commit": "f6ed002d03084cb39c01d1d58904d47a36f5322a"
+      "commit": "c8f8149737c2928c67c3888dc716d98acb129c14"
     },
     {
       "repo": "duckdb/duckdb-skills",
@@ -1371,7 +1371,7 @@
           "dest": "qdrant-skills"
         }
       ],
-      "commit": "489d3eb7fbd5648eada66c102876733e84aaf0bf"
+      "commit": "f4baed7b01101c25e953285172810b66be5b0673"
     },
     {
       "repo": "mongodb/agent-skills",
@@ -1419,7 +1419,7 @@
           "dest": "postgres-ai-skills"
         }
       ],
-      "commit": "7140d7738c715c8cf5e7299b616c718a88244d77"
+      "commit": "2eb41fed219ee45704458faa3e6d765760e5650a"
     },
     {
       "repo": "neondatabase/agent-skills",
@@ -1435,7 +1435,7 @@
           "dest": "neon-agent-skills"
         }
       ],
-      "commit": "cb03db54826290595f753ebc59530da6c796ebf8"
+      "commit": "7fe7e4b6a1f8782c4c7f479f26c61bba45707fbb"
     },
     {
       "repo": "prisma/skills",
@@ -1451,7 +1451,7 @@
           "dest": "prisma-skills"
         }
       ],
-      "commit": "76973cd0a86111a590b20fa3a2f7549b2eba0988"
+      "commit": "2e495ae6e31ccd7cbca4433ef0a15b823653ca9a"
     },
     {
       "repo": "tursodatabase/agent-skills",
@@ -1483,7 +1483,7 @@
           "dest": "firebase-agent-skills"
         }
       ],
-      "commit": "6bacac67107360520b53232f54c1cd44e373a813"
+      "commit": "0cda37b501bfe644b95e821bbf872de4f6efe820"
     },
     {
       "repo": "better-auth/skills",
@@ -1513,7 +1513,7 @@
           "dest": "resend-skills"
         }
       ],
-      "commit": "b4409c4884fcfd2591a796d5d4e23ec1fb9473be"
+      "commit": "293d255481a8fb8133f8c7b5365f67088d419097"
     },
     {
       "repo": "apollographql/skills",
@@ -1594,7 +1594,7 @@
           "dest": "vercel-ai-sdk"
         }
       ],
-      "commit": "382a415a50546d406089df7392668d04043f327d"
+      "commit": "9a541c6b469b68fa45bb76d90ee1b578adb93abc"
     },
     {
       "repo": "muratcankoylan/Agent-Skills-for-Context-Engineering",
@@ -1609,7 +1609,7 @@
           "dest": "context-engineering-suite"
         }
       ],
-      "commit": "9f062cad10b9d2d46c0aa4206b025be6bb5a85b1"
+      "commit": "0129d834c3f03effb7567ab54560ab67c5aa4048"
     },
     {
       "repo": "Orchestra-Research/AI-Research-SKILLs",
@@ -1654,7 +1654,7 @@
           "dest": "langchain-skills"
         }
       ],
-      "commit": "0bcf6cae1656b34312d653cbed319982fee79e46"
+      "commit": "87f84f40e7d7954720e1fa7658054e7c3f8afd0f"
     },
     {
       "repo": "pydantic/skills",
@@ -1669,7 +1669,7 @@
           "dest": "pydantic-ai-skills"
         }
       ],
-      "commit": "8d3b5aea3737173fce7180cdd79ea8dbe23109d8"
+      "commit": "4de843281f5c2799548c39162b248141db03d39d"
     },
     {
       "repo": "expo/skills",
@@ -1714,7 +1714,7 @@
           "dest": "ios-simulator-skill"
         }
       ],
-      "commit": "86fb9ba90a438bd2ee7ab640165bd77da396d941"
+      "commit": "56b48ba2dd44d06b35b717033dfabc1aa91b1ad3"
     },
     {
       "repo": "flutter/agent-plugins",
@@ -1761,7 +1761,7 @@
           "dest": "sentry-skills"
         }
       ],
-      "commit": "c6bfe453920f579a497019f3b03e8adbf182c32d"
+      "commit": "6bc9c0e69772c3511c424a063e78f396566927dd"
     },
     {
       "repo": "grafana/skills",
@@ -1776,7 +1776,7 @@
           "dest": "grafana-skills"
         }
       ],
-      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970"
+      "commit": "dabe5c7b560e7db1067efd0e9a62be3204cd18e8"
     },
     {
       "repo": "datadog-labs/agent-skills",
@@ -1791,7 +1791,7 @@
           "dest": "datadog-agent-skills"
         }
       ],
-      "commit": "9f0421c876bcf850cea5c7f249b2bb23b7d1ae0b"
+      "commit": "d3eca44756f516b88c59badca368f2414f5159c4"
     },
     {
       "repo": "ollygarden/opentelemetry-agent-skills",
@@ -1822,7 +1822,7 @@
           "dest": "posthog-skills"
         }
       ],
-      "commit": "ad764c52d37fb92e0960912da0e1543ddb31c86f"
+      "commit": "217d1636ff1970f60b7ecc4b9c3bb39a4f4cd8df"
     },
     {
       "repo": "antfu/skills",
@@ -1855,7 +1855,7 @@
           "dest": "shadcn-ui"
         }
       ],
-      "commit": "b37b8de86abf8da35698ac8a0249118959330ed6"
+      "commit": "42c55c5e1be513ae0229df1a328816b6bd116e62"
     },
     {
       "repo": "greensock/gsap-skills",
@@ -1886,7 +1886,7 @@
           "dest": "svelte-skills"
         }
       ],
-      "commit": "32e081d9b0e5f444bbdfda1cdad6a67a57275692"
+      "commit": "0b1b4fca5d3000b15ca0c05ae6528b419f3f108b"
     },
     {
       "repo": "angular/skills",
@@ -1901,7 +1901,7 @@
           "dest": "angular-skills"
         }
       ],
-      "commit": "222582e10e0e7cee2ed521e57c6fd5ea951aa7f4"
+      "commit": "d7fa647197e2f4dc35cb66db4d1b0c2d86be13a5"
     },
     {
       "repo": "laravel/boost",
@@ -1916,7 +1916,7 @@
           "dest": "laravel-tailwind-skills"
         }
       ],
-      "commit": "6b27b81a57f238cedb651e8212f347dfc4df6bdc"
+      "commit": "311a2f2c06400daf1136d1179ca3d8457094476c"
     },
     {
       "repo": "addyosmani/web-quality-skills",
@@ -2008,7 +2008,7 @@
           "dest": "databricks-agent-skills"
         }
       ],
-      "commit": "84a813e4d64a0774d4bf37d661c212c805dc02f7"
+      "commit": "dc5054971d6629e6617a69f5b9451c7907b131e4"
     },
     {
       "repo": "Snowflake-Labs/coco-skills",
@@ -2038,7 +2038,7 @@
           "dest": "lambdatest-qa-skills"
         }
       ],
-      "commit": "22a7c2f6fc2fa2c768a277f30dfd9fb37fbe421e"
+      "commit": "5a03e0fe142b02d1d627798974647010d44e446b"
     },
     {
       "repo": "cypress-io/ai-toolkit",
@@ -2113,7 +2113,7 @@
           "dest": "baoyu-design"
         }
       ],
-      "commit": "c3a8e40b3d7bef6ce684940c025a712477577423"
+      "commit": "fbe57fbb6bd81ce875570a49a947393ef1c06d42"
     },
     {
       "repo": "Owl-Listener/designer-skills",
@@ -2143,7 +2143,7 @@
           "dest": "convexskills"
         }
       ],
-      "commit": "9f6eca02540b5728876369e884e8ce0bf69d067b"
+      "commit": "bdfb18047480b79b6a4093aa0c8e671a4281e972"
     },
     {
       "repo": "samber/cc-skills-golang",
@@ -2173,7 +2173,7 @@
           "dest": "dotnet-skills"
         }
       ],
-      "commit": "7a5151614681a89dc2feb16132971a1ec9bf52f8"
+      "commit": "73ec630730908b1a1af00bf9475a05fd344649e3"
     },
     {
       "repo": "google/skills",
@@ -2188,7 +2188,7 @@
           "dest": "google-skills"
         }
       ],
-      "commit": "50f46fa074ee77168d1d3ea8b01bc859b33a95be"
+      "commit": "c1e53fe4df7a0e6750e3fddff2f27f3f80c45631"
     },
     {
       "repo": "microsoft/skills",
@@ -2218,7 +2218,7 @@
           "dest": "veniceai-skills"
         }
       ],
-      "commit": "a914f4161d81be4057604ad34100e1a5fbe18e65"
+      "commit": "cf3e54f9556279b63ff2740b6819dfe8cecf2ebb"
     },
     {
       "repo": "alpacahq/alpaca-skills",
@@ -2233,7 +2233,7 @@
           "dest": "alpaca-skills"
         }
       ],
-      "commit": "0e7c35163ae462730de1f4a0bfafceac82b7d59b"
+      "commit": "792571d97198725594fe59071b014f02118ea0cc"
     },
     {
       "repo": "ciembor/agent-rules-books",
@@ -2264,7 +2264,7 @@
           "dest": "claude-seo"
         }
       ],
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a"
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140"
     },
     {
       "repo": "coreyhaines31/marketingskills",
@@ -2294,7 +2294,7 @@
           "dest": "awesome-gamedev-agent-skills"
         }
       ],
-      "commit": "2edd54a2af7234030770e862b155057df79988be"
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1"
     },
     {
       "repo": "K-Dense-AI/scientific-agent-skills",
@@ -2309,7 +2309,7 @@
           "dest": "scientific-agent-skills"
         }
       ],
-      "commit": "e4e38c16181e688f379e7fbe287a9fae882b447d"
+      "commit": "cf1d86a151032053f89089b79f24642240b754cb"
     },
     {
       "repo": "garrytan/gstack",
@@ -2324,7 +2324,7 @@
           "dest": "gstack"
         }
       ],
-      "commit": "fab7520ebf22c2d5fac7dbe51363b72f4098b49c"
+      "commit": "3b2175495361a54c47cfed5d01e4de1aa62250bd"
     },
     {
       "repo": "morluto/rea",
@@ -2339,7 +2339,7 @@
           "dest": "rea"
         }
       ],
-      "commit": "2bc272c2baf83bf3777f3c78a2a3fd8e664d2507"
+      "commit": "f8002142d03adcf8a5d65dba0a371dbeeb5de618"
     },
     {
       "repo": "Jeffallan/claude-skills",
@@ -2369,7 +2369,7 @@
           "dest": "sickn33-agentic-awesome-skills"
         }
       ],
-      "commit": "2f11dd3a34dde9f28eac17f1423eca8b6764e827"
+      "commit": "fced7db7fca4d15db79a93c61728ee41aa1bccb7"
     },
     {
       "repo": "ComposioHQ/awesome-claude-skills",
@@ -2399,7 +2399,7 @@
           "dest": "VoltAgent-awesome-agent-skills"
         }
       ],
-      "commit": "ce4763dc3ae92b1b6d1afb95ac8fc3d3fcdabdad"
+      "commit": "0a51e4a4160c27ff40a5d9c499de9d421cfe01f9"
     },
     {
       "repo": "hesreallyhim/awesome-claude-code",
@@ -2414,7 +2414,7 @@
           "dest": "hesreallyhim-awesome-claude-code"
         }
       ],
-      "commit": "bb58edc3ee0bdcc2de8f82a7e43dd52587992ec0"
+      "commit": "11ff7082e1a3afb8c2a5db471d096d89a935f281"
     }
   ],
   "raw_files": [
